@@ -18,6 +18,7 @@ It is a modified [cociweb/lawn-mower-card][upstream] 1.6.1.
 | -------------------------- | ------------------ |
 | Mowing schedule            | switch, next start |
 | Edge cutting               | switch             |
+| Edge width                 | centimetres        |
 | Ultrasonic sensor          | switch             |
 | Ultrasonic sensor distance | 30 to 60 cm        |
 | Rain sensor                | switch             |
@@ -25,7 +26,7 @@ It is a modified [cociweb/lawn-mower-card][upstream] 1.6.1.
 | Mower clock                | synchronize button |
 
 The card finds these entities by itself, also after you rename them. It leaves out those
-that your mower doesn't have. The settings need integration 0.4.0 or newer. To edit the
+that your mower doesn't have. The settings need integration 0.4.0 or newer, edge width 0.5.0. To edit the
 schedule itself, use the integration's own panel or schedule card.
 
 ## Installation

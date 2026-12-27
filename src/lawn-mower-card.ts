@@ -760,7 +760,7 @@ export class LawnMowerCard extends LitElement {
         : [];
     };
     const number = (
-      key: 'ultrasonic_distance' | 'rain_delay',
+      key: 'edge_width' | 'ultrasonic_distance' | 'rain_delay',
       icon: string,
     ) => {
       const id = found[key];
@@ -784,6 +784,7 @@ export class LawnMowerCard extends LitElement {
         this.getNextStart(found.next_start),
       ),
       ...toggle('edge_cut', 'mdi:border-outside'),
+      ...number('edge_width', 'mdi:arrow-collapse-horizontal'),
       ...toggle('ultrasonic', 'mdi:signal-distance-variant'),
       ...number('ultrasonic_distance', 'mdi:arrow-expand-horizontal'),
       ...toggle('rain_sensor', 'mdi:weather-rainy'),
