@@ -1,114 +1,73 @@
-# Lawn Mower Card
+# Yard Force X50i Lawn Mower Card
 
-Based on https://github.com/denysdovhan/vacuum-card and https://github.com/bhuebschen/lawn-mower-card
+Dashboard card for [Home Assistant][home-assistant] with an animated Yard Force X50i and
+the controls of the [ha-yardforce-x50i][integration] integration.
 
-[![npm version][npm-image]][npm-url]
-[![hacs][hacs-image]][hacs-url]
+It is a modified [cociweb/lawn-mower-card][upstream] 1.6.1.
 
-> Lawn Mower card for [Home Assistant][home-assistant] Lovelace UI
+<img src="assets/card.png" alt="The card with the mower, its buttons and settings" width="300">
 
-By default, Home Assistant does not provide any card for controlling lawn mowers. This card displays the state and allows to control your robot.
+## What it shows
 
-![Preview of lawn-mower-card][preview-image]
+- The mower from above. It mows, follows the wire home, charges in its station, pauses,
+  reports a fault or turns grey when it is unavailable.
+- Buttons to start, pause and send the mower to its station.
+- The settings that the integration offers:
 
-## Installing
+| Setting                    | Control            |
+| -------------------------- | ------------------ |
+| Mowing schedule            | switch, next start |
+| Edge cutting               | switch             |
+| Ultrasonic sensor          | switch             |
+| Ultrasonic sensor distance | 30 to 60 cm        |
+| Rain sensor                | switch             |
+| Delay after rain           | minutes            |
+| Mower clock                | synchronize button |
 
-### HACS
+The card finds these entities by itself, also after you rename them. It leaves out those
+that your mower doesn't have. The settings need integration 0.4.0 or newer. To edit the
+schedule itself, use the integration's own panel or schedule card.
 
-This card is available in [HACS][hacs] (Home Assistant Community Store) as a custom repository.
+## Installation
 
-Just add the [https://github.com/cociweb/lawn-mower-card](https://github.com/cociweb/lawn-mower-card) repository.
+1. In HACS, open the menu, choose **Custom repositories** and add
+   `https://github.com/stanogustafik/lawn-mower-card-yardforce-x50i` as a **Dashboard**.
+2. Download **Yard Force X50i Lawn Mower Card** and reload the page.
+3. Edit a dashboard, choose **Add card** and find **Yard Force X50i Lawn Mower Card**.
 
-### Manual
+Without HACS, copy `lawn-mower-card-yardforce-x50i.js` to `config/www` and add
+`/local/lawn-mower-card-yardforce-x50i.js` as a JavaScript module in
+**Settings > Dashboards > Resources**.
 
-1. Download `lawn-mower-card.js` file from the [latest-release].
-2. Put `lawn-mower-card.js` file into your `config/www` folder.
-3. Add reference to `lawn-mower-card.js` in Lovelace. There's two way to do that:
-   1. **Using UI:** _Configuration_ → _Lovelace Dashboards_ → _Resources Tab_ → Click Plus button → Set _Url_ as `/local/lawn-mower-card.js` → Set _Resource type_ as `JavaScript Module`.
-      **Note:** If you do not see the Resources Tab, you will need to enable _Advanced Mode_ in your _User Profile_
-   2. **Using YAML:** Add following code to `lovelace` section.
+## Configuration
 
-      ```yaml
-      resources:
-        - url: /local/lawn-mower-card.js
-          type: module
-      ```
-
-4. Add `custom:lawn-mower-card` to Lovelace UI as any other card (using either editor or YAML configuration).
-
-## Usage
-
-This card can be configured using Lovelace UI editor.
-
-1. In Lovelace UI, click 3 dots in top left corner.
-2. Click _Configure UI_.
-3. Click Plus button to add a new card.
-4. Find _Custom: Lawn Mower Card_ in the list.
-5. Choose `entity`.
-6. Now you should see the preview of the card!
-
-_Sorry, no support for `actions`, `shortcuts` and `stats` in visual config yet._
-
-Typical example of using this card in YAML config would look like this:
+Most options are in the visual editor. In YAML:
 
 ```yaml
-type: custom:lawn-mower-card
-entity: lawn_mower.lawn_mower
-battery: sensor.lawn_mower_battery
-temperature: sensor.temperature
-humidity: sensor.humidity
-show_toolbar: true
-show_shortcuts: false
-actions:
-  start:
-    service: lawn_mower.start_mowing
-    service_data:
-      entity_id: lawn_mover.sedat
-stats:
-  default:
-    - entity_id: sensor.lawn_mower_bladeslifetime
-      unit: '%'
-      subtitle: Blades
-    - entity_id: sensor.lawn_mower_lensbruh
-      unit: '%'
-      subtitle: Lens brush
-  mowing:
-    - entity_id: sensor.lawn_mower_area_mowed
-      subtitle: Area mowed
-      unit: m²
-    - entity_id: sensor.lawn_mower_mwingtime
-      unit: minutes
-      subtitle: Mowing time
-shortcuts:
-  - name: Mow backyard
-    service: script.startmow_backyard
-    icon: mdi:mower-on
-  - name: Mow frontyard
-    service: script.startmow_frontyard
-    icon: mdi:mower-on
+type: custom:lawn-mower-card-yardforce-x50i
+entity: lawn_mower.yard_force_x50i
 ```
 
-Here is what every option means:
-
-| Name             |   Type    | Default      | Description                                                                                           |
-| ---------------- | :-------: | ------------ | ----------------------------------------------------------------------------------------------------- |
-| `type`           | `string`  | **Required** | `custom:lawn-mower-card`                                                                              |
-| `entity`         | `string`  | **Required** | An entity_id within the `lawn-mover` domain.                                                          |
-| `map`            | `string`  | Optional     | An entity_id within the `camera` domain, for streaming live lawn mower map.                           |
-| `map_refresh`    | `integer` | `5`          | Update interval for map camera in seconds                                                             |
-| `image`          | `string`  | `default`    | Path to image of your lawn mower. Better to have `png` or `svg`.                                      |
-| `animated`       | `boolean` | `true `      | Animate the image when cleaning or returning to base.                                                 |
-| `battery`        | `string`  | `default`    | An entity_id within the `battery` of your lawn mower                                                  |
-| `temperature`    | `string`  | `default`    | An entity_id within the `temperature` of your lawn mower                                              |
-| `humidity`       | `string`  | `default`    | An entity_id within the `humidity` of your lawn mower                                                 |
-| `show_name`      | `boolean` | `true`       | Show friendly name of the lawn mower.                                                                 |
-| `show_status`    | `boolean` | `true`       | Show status of the lawn mower.                                                                        |
-| `show_toolbar`   | `boolean` | `true`       | Show toolbar with actions.                                                                            |
-| `show_shortcuts` | `boolean` | `true`       | Show Shortcuts bar.                                                                                   |
-| `compact_view`   | `boolean` | `false`      | Compact view without image.                                                                           |
-| `stats`          | `object`  | Optional     | Custom per state stats for your lawn mower                                                            |
-| `actions`        | `object`  | Optional     | Override default actions behavior with service invocations.                                           |
-| `shortcuts`      |  `array`  | Optional     | List of shortcuts shown at the right bottom part of the card with custom actions for your lawn mower. |
+| Name                 |   Type    | Default      | Description                                                  |
+| -------------------- | :-------: | ------------ | ------------------------------------------------------------ |
+| `entity`             | `string`  | **Required** | The `lawn_mower` entity.                                     |
+| `show_settings`      | `boolean` | `true`       | Show the settings of the mower.                              |
+| `settings_collapsed` | `boolean` | `false`      | Fold the settings until you open them.                       |
+| `compact_view`       | `boolean` | `false`      | Small mower in one row with the status.                      |
+| `animated`           | `boolean` | `true`       | Animate the mower. The system setting to reduce motion wins. |
+| `image`              | `string`  | the X50i     | Path to your own image. It is not animated.                  |
+| `battery`            | `string`  | found        | Battery sensor, if it is not on the mower's device.          |
+| `temperature`        | `string`  | Optional     | Temperature sensor.                                          |
+| `humidity`           | `string`  | Optional     | Humidity sensor.                                             |
+| `map`                | `string`  | Optional     | Camera or image to show instead of the mower.                |
+| `map_refresh`        | `integer` | `5`          | Seconds between map updates.                                 |
+| `show_name`          | `boolean` | `true`       | Show the name.                                               |
+| `show_status`        | `boolean` | `true`       | Show the status.                                             |
+| `show_toolbar`       | `boolean` | `true`       | Show the buttons.                                            |
+| `show_shortcuts`     | `boolean` | `true`       | Show the shortcuts.                                          |
+| `stats`              | `object`  | Optional     | Custom statistics for each state.                            |
+| `actions`            | `object`  | Optional     | Your own services for the buttons.                           |
+| `shortcuts`          |  `array`  | Optional     | Extra buttons with your own services.                        |
 
 ### `stats` object
 
@@ -124,7 +83,7 @@ You can use any attribute of lawn mower or even any entity by `entity_id` to dis
 
 ### `actions` object
 
-You can defined service invocations to override default actions behavior. Available actions to override are `start`, `pause`, `resume`, `stop`, `locate` and `return_to_base`.
+You can call your own service instead of a button's default action. The buttons are `start`, `pause`, `resume` and `dock`. Home Assistant has no `stop` and `locate` for mowers, so these two buttons appear only when you set their service here.
 
 | Name           |   Type   | Default                           | Description                                    |
 | -------------- | :------: | --------------------------------- | ---------------------------------------------- |
@@ -174,7 +133,7 @@ my-custom-theme:
 You can use [`card-mod`][card-mod] to customize the card on per-card basis, like this:
 
 ```yaml
-type: 'custom:lawn-mower-card'
+type: 'custom:lawn-mower-card-yardforce-x50i'
 style: |
   ha-card {
     --vc-background: #17A8F4;
@@ -183,105 +142,37 @@ style: |
   ...
 ```
 
-## Animations
+## Languages
 
-I've added some animations for this card to make it alive. Animations are applied only for `image` property. Here's how they look like:
-
-|           Mowing            |              Docking              |
-| :-------------------------: | :-------------------------------: |
-| ![Mowing animation][mowing] | ![Returning animation][returning] |
-
-## Supported languages
-
-This card supports translations. Please, help to add more translations and improve existing ones. Here's a list of supported languages:
-
-- English
-- Українська (Ukrainian)
-- Deutsch (German)
-- Français (French)
-- Italiano (Italian)
-- Nederlands (Dutch)
-- Polski (Polish)
-- Русский (Russian)
-- Español (Spanish)
-- Čeština (Czech)
-- Magyar (Hungarian)
-- עִבְרִית (Hebrew)
-- Português (Portuguese)
-- Português Brasileiro (Brazilian Portuguese)
-- Svenska (Swedish)
-- Norsk bokmål (Norwegian)
-- Norsk nynorsk (Norwegian)
-- Dansk (Danish)
-- 한국어 (Korean)
-- Suomi (Finnish)
-- Català (Catalan)
-- 正體中文 (Traditional Chinese)
-- Việt Nam (Vietnamese)
-- Lietuvių (Lithuanian)
-- Română (Romanian)
-- 简体中文 (Simplified Chinese)
-- 日本語 (Japanese)
-- Slovenščina (Slovenian)
-- [_Your language?_][add-translation]
-
-## Supported models
-
-This card relies on basic lawn-mower services, like `pause`, `start`, `stop`, `return_to_base`, etc. It should work with any robot lawn mover, however I can physically test it only with my own robot lawn mower.
-
-If this card works with your lawn mower, please open a PR and your model to the list.
-
-- **EcoVacs** GOAT G1, GOAT G1-800, GOAT G1-2000, GOAT GX-600
-- **Tuya based** lawn-mowers (with tuya-local or localtuya or [cociweb/tuya-local-lawnmowers](https://github.com/cociweb/tuya-local-lawnmowers))
-- **OpenMower:** https://github.com/ClemensElflein/OpenMower
-- **Dreame** A1
-- **Robonect** Hx
-- **Mammotion** YUKA 500 mini, YUKA mini 2 800, Luba 2X 5000 (via [Mammotion-HA integration](https://github.com/mikey0000/Mammotion-HA))
-- **Gardena Smart System** Sileno City (requires [hass-gardena-smart-system](https://github.com/py-smart-gardena/hass-gardena-smart-system))
-
-- [_Your lawn mower?_][edit-readme]
+The card has the translations of the original card and Slovak. The settings are translated
+to English and Slovak; other languages show them in English.
 
 ## Development
 
-Want to contribute to the project?
+```sh
+npm install --ignore-scripts --legacy-peer-deps
+npm test
+```
 
-First of all, thanks! Check [contributing guideline](./CONTRIBUTING.md) for more information.
+`npm test` checks the code and builds `lawn-mower-card-yardforce-x50i.js`. HACS serves that
+file from the repository, so commit it with every change.
 
-## Inspiration
+## Credits
 
-This project is heavily inspired by:
+- [cociweb/lawn-mower-card][upstream], which this card is based on
+- [Benedikt Hübschen][bhuebschen], who first turned the vacuum card into a mower card
+- [Denys Dovhan][denysdovhan], author of the vacuum card
 
-- [Denys Dovhan][denysdovhan] — basically, this project is a modified vacuum-card.
-- [Benedikt Hübschen][bhuebschen] — the first idea to reuse the vacuum-card as a lawn-mower card
-
-Huge thanks for their ideas and efforts 👍
+The drawing of the mower is original. This project is not affiliated with Yard Force.
 
 ## License
 
-MIT ©
-[cociweb]
-[denysdovhan]
-[bhuebschen]
-
-<!-- Badges -->
-
-[npm-url]: https://www.npmjs.com/package/lawn-mower-card
-[npm-image]: https://img.shields.io/npm/v/lawn-mower-card.svg?style=flat-square
-[hacs-url]: https://github.com/hacs/integration
-[hacs-image]: https://img.shields.io/badge/hacs-custom-orange.svg?style=flat-square
-
-<!-- References -->
+[MIT](LICENSE.md)
 
 [home-assistant]: https://www.home-assistant.io/
-[hacs]: https://hacs.xyz
-[returning]: https://github.com/bhuebschen/lawn-mower-card/assets/1864448/51fbd7b7-3811-4b66-9873-852250a32efc
-[mowing]: https://github.com/bhuebschen/lawn-mower-card/assets/1864448/a5b0a42d-ff87-46db-9b50-54a4f71d9107
-[preview-image]: https://github.com/cociweb/lawn-mower-card/assets/1935413/eeaf9425-e11d-49e1-8730-cf4d9fab2020
-[latest-release]: https://github.com/cociweb/lawn-mower-card/releases/latest
+[integration]: https://github.com/stanogustafik/ha-yardforce-x50i
+[upstream]: https://github.com/cociweb/lawn-mower-card
 [ha-scripts]: https://www.home-assistant.io/docs/scripts/
-[edit-readme]: https://github.com/cociweb/lawn-mower-card/edit/master/README.md
 [card-mod]: https://github.com/thomasloven/lovelace-card-mod
-[add-translation]: https://github.com/cociweb/lawn-mower-card/blob/master/CONTRIBUTING.md#how-to-add-translation
 [denysdovhan]: https://denysdovhan.com
-[bhuebschen]: https://huebschen.wtf
-[cociweb]: https://github.com/cociweb
+[bhuebschen]: https://github.com/bhuebschen/lawn-mower-card

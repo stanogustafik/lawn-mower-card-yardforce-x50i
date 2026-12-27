@@ -10,8 +10,7 @@ declare module './styles.css' {
   export default content;
 }
 
-// Specific SVG module declarations
-declare module './lawn-mower.svg' {
+declare module './mower-scene.css' {
   const content: any; // eslint-disable-line @typescript-eslint/no-explicit-any
   export default content;
 }
@@ -48,6 +47,7 @@ declare module 'lit' {
 
   export class PropertyValues {
     get(key: string): any; // eslint-disable-line @typescript-eslint/no-explicit-any
+    readonly size: number;
     has(key: string): boolean;
     keys(): IterableIterator<string>;
     values(): IterableIterator<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -74,6 +74,10 @@ declare module 'lit/decorators.js' {
   export function customElement(name: string): ClassDecorator;
   export function property(options?: any): PropertyDecorator; // eslint-disable-line @typescript-eslint/no-explicit-any
   export function state(options?: any): PropertyDecorator; // eslint-disable-line @typescript-eslint/no-explicit-any
+}
+
+declare module 'lit/directives/live.js' {
+  export function live(value: unknown): unknown;
 }
 
 // Augment ha-template module to add the default export

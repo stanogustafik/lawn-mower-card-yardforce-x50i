@@ -6,8 +6,9 @@ import { customElement, property, state } from 'lit/decorators.js';
 import { Template } from './types';
 import { LawnMowerCardConfig } from './types';
 import styles from './editor.css';
+import { findMowerEntities } from './yardforce';
 
-@customElement('lawn-mower-card-editor')
+@customElement('lawn-mower-card-yardforce-x50i-editor')
 export class LawnMowerCardEditor
   extends LitElement
   implements LovelaceCardEditor
@@ -22,38 +23,12 @@ export class LawnMowerCardEditor
   @state() private show_status = true;
   @state() private show_toolbar = true;
   @state() private show_shortcuts = true;
+  @state() private show_settings = true;
+  @state() private settings_collapsed = false;
   @state() private animated = true;
 
   setConfig(config: LovelaceCardConfig & LawnMowerCardConfig): void {
     this.config = config;
-  }
-
-  private getEntitiesByType(type: string): string[] {
-    if (!this.hass) {
-      return [];
-    }
-    return Object.keys(this.hass.states).filter((id) => id.startsWith(type));
-  }
-
-  private findBatterySensor(): string | undefined {
-    const mainEntity = this.config?.entity;
-    if (!mainEntity || !this.hass) return undefined;
-    const entities = (this.hass as Record<string, unknown>).entities as
-      | Record<string, Record<string, unknown>>
-      | undefined;
-    if (!entities) return undefined;
-    const deviceId = entities[mainEntity]?.device_id;
-    if (!deviceId) return undefined;
-    for (const [id, e] of Object.entries(entities)) {
-      if (
-        (e as Record<string, unknown>).device_id === deviceId &&
-        id.startsWith('sensor.') &&
-        this.hass.states[id]?.attributes?.device_class === 'battery'
-      ) {
-        return id;
-      }
-    }
-    return undefined;
   }
 
   protected render(): Template {
@@ -89,7 +64,7 @@ export class LawnMowerCardEditor
               },
             }}
             .label=${localize('editor.battery')}
-            .value=${this.config.battery || this.findBatterySensor()}
+            .value=${this.config.battery || findMowerEntities(this.hass, this.config.entity).battery}
             @value-changed=${this.valueChanged}
             .configValue=${'battery'}
           ></ha-selector>
@@ -111,14 +86,15 @@ export class LawnMowerCardEditor
         </div>
 
         <div class="option">
-          <ha-textfield
-            .label="${localize('editor.image')}"
+          <ha-selector
+            .hass=${this.hass}
+            .selector=${{ text: {} }}
+            .label=${localize('editor.image')}
             .value=${this.config.image ?? this.image}
+            .required=${false}
+            @value-changed=${this.valueChanged}
             .configValue=${'image'}
-            @change=${this.valueChanged}
-            fixedMenuPosition
-            naturalMenuWidth
-          ></ha-textfield>
+          ></ha-selector>
         </div>
 
         <div class="option">
@@ -200,6 +176,28 @@ export class LawnMowerCardEditor
 
         <div class="option">
           <ha-switch
+            aria-label=${localize('editor.show_settings')}
+            .checked=${Boolean(this.config.show_settings ?? this.show_settings)}
+            .configValue=${'show_settings'}
+            @change=${this.valueChanged}
+          >
+          </ha-switch>
+          ${localize('editor.show_settings')}
+        </div>
+
+        <div class="option">
+          <ha-switch
+            aria-label=${localize('editor.settings_collapsed')}
+            .checked=${Boolean(this.config.settings_collapsed ?? this.settings_collapsed)}
+            .configValue=${'settings_collapsed'}
+            @change=${this.valueChanged}
+          >
+          </ha-switch>
+          ${localize('editor.settings_collapsed')}
+        </div>
+
+        <div class="option">
+          <ha-switch
             aria-label=${localize(
               this.animated
                 ? 'editor.animated_aria_label_off'
@@ -226,44 +224,29 @@ export class LawnMowerCardEditor
       configValue?: string;
       dataset?: { configValue?: string };
       checked?: boolean;
-      value?: string;
     };
     const configValue = target.configValue || target.dataset?.configValue;
 
-    // For ha-selector with @value-changed event, get value from detail.value
-    let value: string | boolean | undefined;
-    if (
-      event.type === 'value-changed' &&
-      (event as CustomEvent<{ value?: string }>)?.detail?.value !== undefined
-    ) {
-      value = (event as CustomEvent<{ value?: string }>).detail.value;
-    } else if (
-      event.type === 'selected' &&
-      (event as CustomEvent<{ index: number }>)?.detail?.index !== undefined
-    ) {
-      // ha-select @selected event - get value from the selected item
-      const selectedIndex = (event as CustomEvent<{ index: number }>).detail
-        .index;
-      const items = target.querySelectorAll('mwc-list-item');
-      if (items[selectedIndex]) {
-        value =
-          (items[selectedIndex] as HTMLElement).getAttribute('value') || '';
-      }
-    } else {
-      value = target.checked !== undefined ? target.checked : target.value;
-    }
+    // A cleared selector sends an event without a value.
+    const value =
+      event.type === 'value-changed'
+        ? (event as CustomEvent<{ value?: string }>).detail.value
+        : target.checked;
 
     if (
       !configValue ||
-      (this.config[configValue as keyof LawnMowerCardConfig] &&
-        this.config[configValue as keyof LawnMowerCardConfig] === value)
+      this.config[configValue as keyof LawnMowerCardConfig] === value
     ) {
       return;
     }
 
     // Deep copy to avoid read-only property issues
     const newConfig = JSON.parse(JSON.stringify(this.config));
-    newConfig[configValue as keyof LawnMowerCardConfig] = value;
+    if (value === undefined || value === '') {
+      delete newConfig[configValue];
+    } else {
+      newConfig[configValue] = value;
+    }
     this.config = newConfig;
 
     fireEvent(this, 'config-changed', { config: this.config });

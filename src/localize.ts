@@ -25,6 +25,7 @@ import * as pt from './translations/pt.json';
 import * as pt_br from './translations/pt-BR.json';
 import * as ro from './translations/ro.json';
 import * as ru from './translations/ru.json';
+import * as sk from './translations/sk.json';
 import * as sl from './translations/sl.json';
 import * as sv from './translations/sv.json';
 import * as tw from './translations/tw.json';
@@ -62,6 +63,7 @@ const languages: Record<string, Translations> = {
   pt_br,
   ro,
   ru,
+  sk,
   sl,
   sv,
   tw,
@@ -115,7 +117,10 @@ export default function localize(
   return translated;
 }
 
-function findValue(obj: Record<string, unknown>, key: string): string | undefined {
+function findValue(
+  obj: Record<string, unknown>,
+  key: string,
+): string | undefined {
   if (typeof obj === 'object' && obj !== null) {
     for (const k in obj) {
       if (k === key) {

@@ -1,11 +1,12 @@
 {
-  "name": "lawn-mower-card",
-  "version": "1.6.1",
+  "name": "lawn-mower-card-yardforce-x50i",
+  "version": "0.1.0",
   "type": "module",
-  "description": "Lawn Mower cleaner card for Home Assistant Lovelace UI",
-  "main": "dist/lawn-mower-card.js",
+  "description": "Animated Yard Force X50i card for Home Assistant, based on cociweb/lawn-mower-card",
+  "main": "lawn-mower-card-yardforce-x50i.js",
   "repository": {
-    "url": "https://github.com/cociweb/lawn-mower-card"
+    "type": "git",
+    "url": "https://github.com/stanogustafik/lawn-mower-card-yardforce-x50i.git"
   },
   "scripts": {
     "start": "node node_modules/rollup/dist/bin/rollup -c --watch",
@@ -31,10 +32,6 @@
     "hass"
   ],
   "author": "cociweb",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/cociweb/lawn-mower-card.git"
-  },
   "license": "MIT",
   "dependencies": {
     "custom-card-helpers": "^2.0.0",
@@ -55,7 +52,6 @@
     "@rollup/plugin-node-resolve": "^16.0.1",
     "@rollup/plugin-replace": "^6.0.2",
     "@rollup/plugin-terser": "^1.0.0",
-    "@semantic-release/git": "^10.0.1",
     "@types/lodash": "^4.14.202",
     "@typescript-eslint/eslint-plugin": "^8.50.1",
     "@typescript-eslint/parser": "^8.50.1",
@@ -73,7 +69,6 @@
     "rollup-plugin-postcss-lit": "^2.0.0",
     "rollup-plugin-serve": "^3.0.0",
     "rollup-plugin-typescript2": "^0.37.0",
-    "semantic-release": "^26.0.1",
     "svgo": "^4.1.0",
     "typescript": "^6.0.2"
   },
@@ -113,25 +108,5 @@
     },
     "rules": {}
   },
-  "release": {
-    "branches": [
-      "main"
-    ],
-    "plugins": [
-      "@semantic-release/release-notes-generator",
-      "@semantic-release/npm",
-      [
-        "@semantic-release/github",
-        {
-          "assets": [
-            {
-              "path": "dist/lawn-mower-card.js",
-              "label": "lawn-mower-card.js"
-            }
-          ]
-        }
-      ],
-      "@semantic-release/git"
-    ]
-  }
+  "private": true
 }

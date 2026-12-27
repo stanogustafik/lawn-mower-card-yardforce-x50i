@@ -1,0 +1,147 @@
+.scene {
+  display: block;
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+  margin: 0 auto;
+}
+
+.preview-compact .scene {
+  width: 36px;
+  margin: 0;
+}
+
+.preview-compact .scene .lawn {
+  display: none;
+}
+
+.scene [class*='only-'] {
+  display: none;
+}
+
+.scene.mowing .only-mowing,
+.scene.returning .only-returning,
+.scene.docked .only-docked,
+.scene.charging .only-charging,
+.scene.paused .only-paused,
+.scene.error .only-error {
+  display: inline;
+}
+
+.scene.offline {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+
+.scene .mower {
+  transform-box: view-box;
+  transform-origin: 300px 463px;
+}
+
+.scene.animated.mowing .scroll {
+  animation: lawn 1.6s linear infinite;
+}
+
+.scene.animated.returning .scroll {
+  animation: lawn 2.4s linear infinite;
+}
+
+.scene.animated.mowing .tread {
+  animation: tread 0.4s linear infinite;
+}
+
+.scene.animated.returning .tread {
+  animation: tread 0.6s linear infinite;
+}
+
+.scene.animated.returning .wire {
+  animation: wire 1.2s linear infinite;
+}
+
+.scene.animated.mowing .mower {
+  animation: steer 6s ease-in-out infinite;
+}
+
+.scene.animated.returning .mower {
+  animation: steer 4s ease-in-out infinite;
+}
+
+.scene .chips rect {
+  opacity: 0;
+}
+
+.scene.animated.mowing .chips rect {
+  animation: chip 0.9s ease-out infinite;
+}
+
+.scene .chips rect:nth-child(2) {
+  animation-delay: -0.3s;
+}
+
+.scene .chips rect:nth-child(3) {
+  animation-delay: -0.6s;
+}
+
+.scene .chips rect:nth-child(4) {
+  animation-delay: -0.45s;
+}
+
+.scene.animated .pulse,
+.scene.animated.charging .station-light {
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes lawn {
+  to {
+    transform: translateY(80px);
+  }
+}
+
+@keyframes tread {
+  to {
+    transform: translateY(20px);
+  }
+}
+
+@keyframes wire {
+  to {
+    stroke-dashoffset: 40;
+  }
+}
+
+@keyframes steer {
+  0%,
+  100% {
+    transform: rotate(-2.5deg);
+  }
+  50% {
+    transform: rotate(2.5deg);
+  }
+}
+
+@keyframes chip {
+  0% {
+    transform: translateY(-14px);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(46px);
+    opacity: 0;
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene.animated,
+  .scene.animated * {
+    animation: none !important;
+  }
+}
