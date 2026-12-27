@@ -1,7 +1,7 @@
 import { CSSResultGroup, LitElement, PropertyValues, html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
+import { live } from 'lit/directives/live.js';
 import {
-  hasConfigOrEntityChanged,
   fireEvent,
   HomeAssistant,
   ServiceCallRequest,
@@ -10,6 +10,15 @@ import registerTemplates from 'ha-template';
 import get from 'lodash/get';
 import localize, { localizeValue } from './localize';
 import styles from './styles.css';
+import sceneStyles from './mower-scene.css';
+import { mowerScene, SceneState } from './mower-scene';
+import {
+  findMowerEntities,
+  formatDateTime,
+  FrontendHass,
+  isAvailable,
+  MowerEntities,
+} from './yardforce';
 import buildConfig from './config';
 import {
   Template,
@@ -21,7 +30,6 @@ import {
   LawnMowerServiceCallParams,
   LawnMowerActionParams,
 } from './types';
-import DEFAULT_IMAGE from './lawn-mower.svg';
 
 registerTemplates();
 
@@ -29,7 +37,7 @@ registerTemplates();
 const PKG_VERSION = 'PKG_VERSION_VALUE';
 
 console.info(
-  `%c LAWN-MOWER-CARD %c ${PKG_VERSION}`,
+  `%c LAWN-MOWER-CARD-YARDFORCE-X50I %c ${PKG_VERSION}`,
   'color: white; background: blue; font-weight: 700;',
   'color: blue; background: white; font-weight: 700;',
 );
@@ -41,21 +49,23 @@ if (!customElements.get('ha-icon-button')) {
   );
 }
 
-@customElement('lawn-mower-card')
+@customElement('lawn-mower-card-yardforce-x50i')
 export class LawnMowerCard extends LitElement {
   @property({ attribute: false }) public hass!: HomeAssistant;
 
   @state() private config!: LawnMowerCardConfig;
   @state() private requestInProgress = false;
+  /** Settings that are being written to the mower. */
+  @state() private pending: ReadonlySet<string> = new Set();
   @state() private thumbUpdater: ReturnType<typeof setInterval> | null = null;
 
   static get styles(): CSSResultGroup {
-    return styles;
+    return [styles, sceneStyles] as unknown as CSSResultGroup;
   }
 
   public static async getConfigElement() {
     await import('./editor');
-    return document.createElement('lawn-mower-card-editor');
+    return document.createElement('lawn-mower-card-yardforce-x50i-editor');
   }
 
   static getStubConfig(_: unknown, entities: string[]) {
@@ -93,22 +103,54 @@ export class LawnMowerCard extends LitElement {
     return this.config.compact_view ? 3 : 8;
   }
 
+  public getGridOptions() {
+    return { columns: 12, min_columns: 6, rows: 'auto' };
+  }
+
   public shouldUpdate(changedProps: PropertyValues): boolean {
     if (!this.config) {
       return false;
     }
-    return hasConfigOrEntityChanged(this, changedProps, false);
+    const old = changedProps.get('hass') as FrontendHass | undefined;
+    if (!old || changedProps.size > 1) {
+      return true;
+    }
+    const hass = this.hass as unknown as FrontendHass;
+    return (
+      old.entities !== hass.entities ||
+      old.locale !== hass.locale ||
+      this.watchedEntities.some((id) => old.states[id] !== hass.states[id])
+    );
+  }
+
+  private get mowerEntities(): MowerEntities {
+    return findMowerEntities(this.hass, this.config.entity);
+  }
+
+  private get watchedEntities(): string[] {
+    const { entity, map, battery, temperature, humidity, stats } = this.config;
+    return [
+      entity,
+      map,
+      battery,
+      temperature,
+      humidity,
+      ...Object.values(stats)
+        .flat()
+        .map((stat) => stat.entity_id ?? ''),
+      ...Object.values(this.mowerEntities),
+    ].filter(Boolean);
   }
 
   protected updated(changedProps: PropertyValues) {
     if (!this.config) {
       return;
     }
+    const old = changedProps.get('hass') as HomeAssistant | undefined;
     if (
-      changedProps.get('hass') &&
-      this.config.entity &&
-      (changedProps.get('hass') as HomeAssistant).states[this.config.entity]
-        .state !== this.hass.states[this.config.entity].state
+      old &&
+      old.states[this.config.entity]?.state !==
+        this.hass.states[this.config.entity]?.state
     ) {
       this.requestInProgress = false;
     }
@@ -163,24 +205,20 @@ export class LawnMowerCard extends LitElement {
     if (!this.config?.entity) {
       return;
     }
-    this.hass.callService('lawn_mower', service, {
+    const call = this.hass.callService('lawn_mower', service, {
       entity_id: this.config.entity,
       ...options,
     });
 
     if (params.request) {
       this.requestInProgress = true;
-      this.requestUpdate();
+      // Home Assistant itself tells the user why a call failed.
+      Promise.resolve(call)
+        .catch(() => undefined)
+        .finally(() => {
+          this.requestInProgress = false;
+        });
     }
-  }
-
-  private handleSpeed(e: PointerEvent): void {
-    const fan_speed = (<HTMLDivElement>e.target).getAttribute('value');
-    this.callLawnMowerService(
-      'set_fan_speed',
-      { request: false },
-      { fan_speed },
-    );
   }
 
   private handleLawnMowerAction(
@@ -224,34 +262,28 @@ export class LawnMowerCard extends LitElement {
     return `${prefix}-${iconLevel}`;
   }
 
-  private findBatterySensor(): string | undefined {
-    const mainEntity = this.config.entity;
-    const entities = (this.hass as Record<string, unknown>).entities as
-      | Record<string, Record<string, unknown>>
-      | undefined;
-    const deviceId = entities?.[mainEntity]?.device_id;
-    if (!deviceId) return undefined;
-    const entries = Object.entries(entities || {});
-    for (const [id, e] of entries) {
-      if (
-        (e as Record<string, unknown>).device_id === deviceId &&
-        id.startsWith('sensor.') &&
-        this.hass.states[id]?.attributes?.device_class === 'battery'
-      ) {
-        return id;
-      }
-    }
-    return undefined;
+  /** The mower's own state, which says more than the lawn_mower entity. */
+  private get detailedState(): HassEntity | undefined {
+    const { state } = this.mowerEntities;
+    const entity = state ? this.hass.states[state] : undefined;
+    return isAvailable(entity) ? entity : undefined;
+  }
+
+  private get isCharging(): boolean {
+    return (
+      this.detailedState?.state === 'charging' ||
+      this.entity?.attributes?.battery_state === 'CHARGING'
+    );
   }
 
   private renderBattery(): Template {
     let battery_level;
     let battery_icon;
-    let entityId = this.config.battery;
-    const isCharging = this.entity?.attributes?.battery_state === 'CHARGING';
+    let entityId: string | undefined = this.config.battery;
+    const isCharging = this.isCharging;
 
     if (entityId) {
-      battery_level = Number(this.hass.states[entityId].state);
+      battery_level = Number(this.hass.states[entityId]?.state);
       if (isNaN(battery_level)) {
         return nothing;
       }
@@ -271,14 +303,18 @@ export class LawnMowerCard extends LitElement {
 
       // Auto-detect battery sensor on same device if no level found
       if (battery_level == null) {
-        entityId = this.findBatterySensor();
-        if (entityId && this.hass.states[entityId]) {
-          battery_level = Number(this.hass.states[entityId].state);
+        entityId = this.mowerEntities.battery;
+        if (entityId) {
+          battery_level = Number(this.hass.states[entityId]?.state);
           if (!isNaN(battery_level)) {
             battery_icon = this.getBatteryIcon(battery_level, isCharging);
           }
         }
       }
+    }
+
+    if (battery_level == null || isNaN(Number(battery_level))) {
+      return nothing;
     }
 
     return html`
@@ -295,7 +331,7 @@ export class LawnMowerCard extends LitElement {
     const entityId = this.config.temperature;
 
     if (entityId) {
-      value = Number(this.hass.states[entityId].state);
+      value = Number(this.hass.states[entityId]?.state);
       if (isNaN(value)) {
         return nothing;
       }
@@ -307,7 +343,9 @@ export class LawnMowerCard extends LitElement {
     return html`
       <div class="tip" @click="${() => this.handleMore(entityId)}">
         <ha-icon icon="${icon}"></ha-icon>
-        <span class="icon-title">${value}°C</span>
+        <span class="icon-title"
+          >${value}${this.hass.states[entityId].attributes.unit_of_measurement ?? '°C'}</span
+        >
       </div>
     `;
   }
@@ -318,7 +356,7 @@ export class LawnMowerCard extends LitElement {
     const entityId = this.config.humidity;
 
     if (entityId) {
-      value = Number(this.hass.states[entityId].state);
+      value = Number(this.hass.states[entityId]?.state);
       if (isNaN(value)) {
         return nothing;
       }
@@ -348,17 +386,42 @@ export class LawnMowerCard extends LitElement {
         : nothing;
     }
 
-    const src =
-      this.config.image === 'default' ? DEFAULT_IMAGE : this.config.image;
-    const animated = this.config.animated ? ' animated' : '';
+    if (this.config.image !== 'default') {
+      return html`
+        <img
+          class="lawn-mower ${state}"
+          src="${this.config.image}"
+          @click="${() => this.handleMore()}"
+        />
+      `;
+    }
 
     return html`
-      <img
-        class="lawn-mower ${state}${animated}"
-        src="${src}"
-        @click="${() => this.handleMore()}"
-      />
+      <div class="mower-scene" @click="${() => this.handleMore()}">
+        ${mowerScene({
+          state: this.getSceneState(state),
+          charging: this.isCharging,
+          animated: this.config.animated,
+          compact: this.config.compact_view,
+          label: this.getStatusText(),
+        })}
+      </div>
     `;
+  }
+
+  private getSceneState(state: LawnMowerEntityState): SceneState {
+    switch (state) {
+      case 'mowing':
+      case 'returning':
+      case 'docked':
+      case 'error':
+        return state;
+      case 'unavailable':
+      case 'unknown':
+        return 'offline';
+      default:
+        return 'paused';
+    }
   }
 
   private renderStats(state: LawnMowerEntityState): Template {
@@ -374,11 +437,11 @@ export class LawnMowerCard extends LitElement {
         let state = '';
 
         if (entity_id && attribute) {
-          state = get(this.hass.states[entity_id].attributes, attribute);
+          state = get(this.hass.states[entity_id]?.attributes, attribute);
         } else if (attribute) {
           state = get(this.entity?.attributes, attribute);
         } else if (entity_id) {
-          state = this.hass.states[entity_id].state;
+          state = this.hass.states[entity_id]?.state;
         } else {
           return nothing;
         }
@@ -423,43 +486,38 @@ export class LawnMowerCard extends LitElement {
     return html` <div class="lawn-mower-name">${friendly_name}</div> `;
   }
 
+  private getStatusText(): string {
+    const { formatEntityState } = this.hass as unknown as FrontendHass;
+    const { status, raw_activity } = this.getAttributes(this.entity!);
+    const detailed = this.detailedState;
+    if (detailed && formatEntityState && isAvailable(this.entity)) {
+      return formatEntityState(detailed);
+    }
+    // raw_activity is more detailed than status
+    const actual = raw_activity || status;
+    return localize(`status.${actual.toLowerCase()}`) || actual;
+  }
+
   private renderStatus(): Template {
     if (!this.config.show_status) {
       return nothing;
     }
-    const { status, raw_activity } = this.getAttributes(this.entity!);
-
-    let actualStatus = status;
-    if (raw_activity) {
-      //use raw_activity instead of status because it is more detailed
-      actualStatus = raw_activity;
-    }
-    const localizedStatus =
-      localize(`status.${actualStatus.toLowerCase()}`) || actualStatus;
-
-    const progressBar = html`
-      <ha-circular-progress
-        .indeterminate="true"
-        size="small"
-      ></ha-circular-progress>
-    `;
+    const status = this.getStatusText();
 
     return html`
       <div class="status">
-        <span
-          class="status-text"
-          alt=${localizedStatus}
-          title="${actualStatus}"
-        >
-          ${localizedStatus}
-        </span>
-        ${this.requestInProgress ? progressBar : ''}
+        <span class="status-text" title="${status}">${status}</span>
+        ${this.requestInProgress ? html`<span class="spinner"></span>` : ''}
       </div>
     `;
   }
 
   private renderShortcuts(): Template {
     if (!this.config.show_shortcuts) {
+      return nothing;
+    }
+
+    if (!this.config.shortcuts.length) {
       return nothing;
     }
 
@@ -497,122 +555,276 @@ export class LawnMowerCard extends LitElement {
     return html` <div class="shortcuts">${buttons}</div> `;
   }
 
-  private renderToolbar(state: LawnMowerEntityState): Template {
-    const { raw_activity } = this.getAttributes(this.entity!);
+  private renderAction(
+    action: string,
+    icon: string,
+    label: string,
+    defaultService: string,
+  ): Template {
+    return html`
+      <button
+        class="action"
+        ?disabled=${this.entity?.state === 'unavailable'}
+        @click="${this.handleLawnMowerAction(action, {
+          defaultService,
+          request: true,
+        })}"
+      >
+        <ha-icon icon="${icon}"></ha-icon>
+        ${localize(`common.${label}`)}
+      </button>
+    `;
+  }
 
+  private renderToolbar(state: LawnMowerEntityState): Template {
     if (!this.config.show_toolbar) {
       return nothing;
     }
 
+    const start = this.renderAction(
+      'start',
+      'mdi:play',
+      'start',
+      'start_mowing',
+    );
+    const resume = this.renderAction(
+      'resume',
+      'mdi:play',
+      'continue',
+      'start_mowing',
+    );
+    const pause = this.renderAction('pause', 'mdi:pause', 'pause', 'pause');
+    const dock = this.renderAction(
+      'dock',
+      'mdi:home-import-outline',
+      'return_to_base',
+      'dock',
+    );
+    // Home Assistant has no such actions for mowers, so they need a service.
+    const { stop, locate } = this.config.actions;
+    const extra = html`
+      ${stop ? this.renderAction('stop', 'mdi:stop', 'stop', 'stop') : ''}
+      ${
+        locate
+          ? this.renderAction('locate', 'mdi:map-marker', 'locate', 'locate')
+          : ''
+      }
+    `;
+
+    let buttons;
     switch (state) {
-      case 'on':
-      case 'auto':
-      case 'spot':
-      case 'edge':
-      case 'single_room':
-      case 'edgecut':
-      case 'mowing': {
-        return html`
-          <div class="toolbar">
-            <paper-button @click="${this.handleLawnMowerAction('pause')}">
-              <ha-icon icon="hass:pause"></ha-icon>
-              ${localize('common.pause')}
-            </paper-button>
-            <paper-button @click="${this.handleLawnMowerAction('stop')}">
-              <ha-icon icon="hass:stop"></ha-icon>
-              ${localize('common.stop')}
-            </paper-button>
-            <paper-button
-              @click="${this.handleLawnMowerAction('dock')}"
-            >
-              <ha-icon icon="hass:home-map-marker"></ha-icon>
-              ${localize('common.return_to_base')}
-            </paper-button>
-          </div>
-        `;
-      }
-
-      case 'paused': {
-        return html`
-          <div class="toolbar">
-            <paper-button
-              @click="${this.handleLawnMowerAction('resume', {
-                defaultService: 'start',
-                request: true,
-              })}"
-            >
-              <ha-icon icon="hass:play"></ha-icon>
-              ${localize('common.continue')}
-            </paper-button>
-            <paper-button
-              @click="${this.handleLawnMowerAction('dock')}"
-            >
-              <ha-icon icon="hass:home-map-marker"></ha-icon>
-              ${localize('common.return_to_base')}
-            </paper-button>
-          </div>
-        `;
-      }
-
-      case 'returning': {
-        return html`
-          <div class="toolbar">
-            <paper-button @click="${this.handleLawnMowerAction('stop')}">
-              <ha-icon icon="hass:stop"></ha-icon>
-              ${localize('common.stop')}
-            </paper-button>
-          </div>
-        `;
-      }
+      case 'mowing':
+        buttons = html`${pause} ${dock}`;
+        break;
+      case 'returning':
+        buttons = html`${resume} ${pause}`;
+        break;
+      case 'paused':
+        buttons = html`${resume} ${dock}`;
+        break;
       case 'docked':
-      case 'idle':
-      default: {
-        const dockButton = html`
-          <paper-button
-            @click="${this.handleLawnMowerAction('dock')}"
-          >
-            <ha-icon icon="hass:home-map-marker"></ha-icon>
-            ${localize('common.return_to_base')}
-          </paper-button>
-        `;
-
-        const stopButton = html`
-          <paper-button @click="${this.handleLawnMowerAction('stop')}">
-            <ha-icon icon="hass:stop"></ha-icon>
-            ${localize('common.stop')}
-          </paper-button>
-        `;
-
-        const locateButton = html`
-          <paper-button @click="${this.handleLawnMowerAction('locate')}">
-            <ha-icon icon="hass:map-marker"></ha-icon>
-            ${localize('common.locate')}
-          </paper-button>
-        `;
-
-        const rawLower = raw_activity?.toLowerCase();
-        const isCharging =
-          rawLower === 'charging_with_task_suspend' ||
-          rawLower === 'charging_with_queued_task' ||
-          rawLower === 'charging' ||
-          rawLower === 'ok_charging';
-        const isIdle =
-          state === 'idle' ||
-          rawLower === 'standby' ||
-          rawLower === 'stopped_in_garden';
-
-        return html`
-          <div class="toolbar">
-            <paper-button @click="${this.handleLawnMowerAction('start')}">
-              <ha-icon icon="hass:play"></ha-icon>
-              ${localize('common.start')}
-            </paper-button>
-            ${this.config.actions['locate'] ? locateButton : ''}
-            ${isCharging ? stopButton : ''} ${isIdle ? dockButton : ''}
-          </div>
-        `;
-      }
+        buttons = start;
+        break;
+      default:
+        buttons = html`${start} ${dock}`;
     }
+
+    return html`<div class="toolbar">${buttons} ${extra}</div>`;
+  }
+
+  /** Write a setting and block its control until the mower answers. */
+  private async changeSetting(
+    entityId: string,
+    service: string,
+    data: Record<string, unknown> = {},
+  ): Promise<void> {
+    this.pending = new Set([...this.pending, entityId]);
+    try {
+      await this.hass.callService(entityId.split('.')[0], service, {
+        entity_id: entityId,
+        ...data,
+      });
+    } catch {
+      // Home Assistant shows the error, and the control returns to the value
+      // that the mower reports.
+    } finally {
+      this.pending = new Set([...this.pending].filter((id) => id !== entityId));
+    }
+  }
+
+  private isBlocked(entityId: string): boolean {
+    return (
+      this.pending.has(entityId) || !isAvailable(this.hass.states[entityId])
+    );
+  }
+
+  private renderSwitch(entityId: string, label: string): Template {
+    const on = this.hass.states[entityId].state === 'on';
+    return html`
+      <button
+        class="switch"
+        role="switch"
+        aria-label="${label}"
+        aria-checked="${on}"
+        ?disabled=${this.isBlocked(entityId)}
+        @click="${() =>
+          this.changeSetting(entityId, on ? 'turn_off' : 'turn_on')}"
+      ></button>
+    `;
+  }
+
+  private renderNumber(entityId: string, label: string): Template {
+    const { state, attributes } = this.hass.states[entityId];
+    const { min, max, step, unit_of_measurement: unit } = attributes;
+
+    const change = (event: Event) => {
+      const input = event.target as HTMLInputElement;
+      if (input.value === '' || !input.checkValidity()) {
+        input.reportValidity();
+        input.value = state;
+        return;
+      }
+      if (Number(input.value) !== Number(state)) {
+        this.changeSetting(entityId, 'set_value', {
+          value: Number(input.value),
+        });
+      }
+    };
+
+    return html`
+      <label class="number">
+        <input
+          type="number"
+          aria-label="${label}"
+          min="${min}"
+          max="${max}"
+          step="${step}"
+          .value=${live(isAvailable(this.hass.states[entityId]) ? state : '')}
+          ?disabled=${this.isBlocked(entityId)}
+          @change="${change}"
+        />
+        ${unit}
+      </label>
+    `;
+  }
+
+  private renderSetting(
+    icon: string,
+    key: string,
+    control: (label: string) => Template,
+    entityId: string,
+    detail = '',
+  ): Template {
+    const label = localize(`settings.${key}`) ?? key;
+    return html`
+      <div class="setting">
+        <ha-icon icon="${icon}"></ha-icon>
+        <button class="label" @click="${() => this.handleMore(entityId)}">
+          ${label}${detail ? html`<small>${detail}</small>` : ''}
+        </button>
+        ${control(label)}
+      </div>
+    `;
+  }
+
+  private getNextStart(entityId?: string): string {
+    const entity = entityId ? this.hass.states[entityId] : undefined;
+    if (!isAvailable(entity)) {
+      return '';
+    }
+    return `${localize('settings.next_start')} ${formatDateTime(this.hass, entity.state)}`;
+  }
+
+  private renderSettings(): Template {
+    if (!this.config.show_settings) {
+      return nothing;
+    }
+
+    const found = this.mowerEntities;
+    const toggle = (
+      key: 'schedule' | 'ultrasonic' | 'edge_cut' | 'rain_sensor',
+      icon: string,
+      detail = '',
+    ) => {
+      const id = found[key];
+      return id
+        ? [
+            this.renderSetting(
+              icon,
+              key,
+              (label) => this.renderSwitch(id, label),
+              id,
+              detail,
+            ),
+          ]
+        : [];
+    };
+    const number = (
+      key: 'ultrasonic_distance' | 'rain_delay',
+      icon: string,
+    ) => {
+      const id = found[key];
+      return id
+        ? [
+            this.renderSetting(
+              icon,
+              key,
+              (label) => this.renderNumber(id, label),
+              id,
+            ),
+          ]
+        : [];
+    };
+    const clock = found.set_clock;
+
+    const rows = [
+      ...toggle(
+        'schedule',
+        'mdi:calendar-clock',
+        this.getNextStart(found.next_start),
+      ),
+      ...toggle('edge_cut', 'mdi:border-outside'),
+      ...toggle('ultrasonic', 'mdi:signal-distance-variant'),
+      ...number('ultrasonic_distance', 'mdi:arrow-expand-horizontal'),
+      ...toggle('rain_sensor', 'mdi:weather-rainy'),
+      ...number('rain_delay', 'mdi:timer-sand'),
+      ...(clock
+        ? [
+            this.renderSetting(
+              'mdi:clock-check-outline',
+              'set_clock',
+              () => html`
+                <button
+                  class="press"
+                  ?disabled=${
+                    this.pending.has(clock) ||
+                    this.hass.states[clock].state === 'unavailable'
+                  }
+                  @click="${() => this.changeSetting(clock, 'press')}"
+                >
+                  ${localize('settings.set_clock_action')}
+                </button>
+              `,
+              clock,
+            ),
+          ]
+        : []),
+    ];
+
+    if (!rows.length) {
+      return nothing;
+    }
+
+    return html`
+      <details class="settings" ?open=${!this.config.settings_collapsed}>
+        <summary>
+          <ha-icon icon="mdi:tune-variant"></ha-icon>
+          ${localize('settings.title')}
+          <ha-icon class="chevron" icon="mdi:chevron-down"></ha-icon>
+        </summary>
+        ${rows}
+      </details>
+    `;
   }
 
   private renderUnavailable(): Template {
@@ -620,10 +832,8 @@ export class LawnMowerCard extends LitElement {
       <ha-card>
         <div class="preview not-available">
           <div class="metadata">
-            <div class="not-available">
-              ${localize('common.not_available')}
-            </div>
-          <div>
+            <div class="not-available">${localize('common.not_available')}</div>
+          </div>
         </div>
       </ha-card>
     `;
@@ -660,7 +870,7 @@ export class LawnMowerCard extends LitElement {
             </div>
           </div>
           ${this.renderToolbar(this.entity?.state || '')}
-          ${this.renderShortcuts()}
+          ${this.renderSettings()} ${this.renderShortcuts()}
         </ha-card>
       `;
     }
@@ -691,7 +901,7 @@ export class LawnMowerCard extends LitElement {
           ${this.renderStats(this.entity?.state || '')}
         </div>
 
-        ${this.renderToolbar(this.entity?.state || '')}
+        ${this.renderToolbar(this.entity?.state || '')} ${this.renderSettings()}
         ${this.renderShortcuts()}
       </ha-card>
     `;
@@ -707,7 +917,7 @@ declare global {
 window.customCards = window.customCards || [];
 window.customCards.push({
   preview: true,
-  type: 'lawn-mower-card',
+  type: 'lawn-mower-card-yardforce-x50i',
   name: localize('common.name'),
   description: localize('common.description'),
 });

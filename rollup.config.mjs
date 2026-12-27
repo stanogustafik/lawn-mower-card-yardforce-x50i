@@ -21,7 +21,7 @@ const IS_DEV =
   process.env.NODE_ENV === 'development' || !!process.env.ROLLUP_WATCH;
 
 const serverOptions = {
-  contentBase: ['./dist'],
+  contentBase: ['.'],
   host: 'localhost',
   port: 5000,
   allowCrossOrigin: true,
@@ -84,7 +84,8 @@ const plugins = [
 export default {
   input: 'src/lawn-mower-card.ts',
   output: {
-    dir: 'dist',
+    // HACS serves this file from the repository, so it is committed.
+    file: 'lawn-mower-card-yardforce-x50i.js',
     format: 'es',
     inlineDynamicImports: true,
   },

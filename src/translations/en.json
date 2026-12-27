@@ -33,7 +33,6 @@
     "charging_with_queued_task": "Charging (Queued Task)",
     "charging_with_task_suspend": "Charging (Task Suspended)",
     "manually_stopped": "Manually Stopped",
-
     "ok_cutting": "Mowing",
     "ok_cutting_timer_overridden": "Mowing (Manual)",
     "ok_searching": "Searching base station",
@@ -67,8 +66,8 @@
     "off": "Off"
   },
   "common": {
-    "name": "Lawn Mower Card",
-    "description": "Lawn Mower card allows you to control your robot lawn mower.",
+    "name": "Yard Force X50i Lawn Mower Card",
+    "description": "Animated Yard Force X50i with its controls, sensors and schedule switch.",
     "start": "Mow",
     "continue": "Continue",
     "pause": "Pause",
@@ -138,6 +137,20 @@
     "animated": "Animated",
     "animated_aria_label_on": "Turn animation on",
     "animated_aria_label_off": "Turn animation off",
-    "code_only_note": "Note: Setting actions and stats options are available exclusively using Code Editor."
+    "code_only_note": "Note: Setting actions and stats options are available exclusively using Code Editor.",
+    "show_settings": "Show Settings",
+    "settings_collapsed": "Collapse Settings"
+  },
+  "settings": {
+    "title": "Settings",
+    "schedule": "Mowing schedule",
+    "next_start": "Next start",
+    "edge_cut": "Edge cutting",
+    "ultrasonic": "Ultrasonic sensor",
+    "ultrasonic_distance": "Ultrasonic sensor distance",
+    "rain_sensor": "Rain sensor",
+    "rain_delay": "Delay after rain",
+    "set_clock": "Mower clock",
+    "set_clock_action": "Synchronize"
   }
 }
