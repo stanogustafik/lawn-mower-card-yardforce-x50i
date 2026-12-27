@@ -21,6 +21,7 @@ export interface MowerEntities {
   ultrasonic?: string;
   ultrasonic_distance?: string;
   edge_cut?: string;
+  edge_width?: string;
   rain_sensor?: string;
   rain_delay?: string;
   set_clock?: string;
@@ -33,6 +34,7 @@ const DOMAINS: Record<Exclude<keyof MowerEntities, 'battery'>, string> = {
   ultrasonic: 'switch',
   ultrasonic_distance: 'number',
   edge_cut: 'switch',
+  edge_width: 'number',
   rain_sensor: 'switch',
   rain_delay: 'number',
   set_clock: 'button',

@@ -71,6 +71,7 @@
     "schedule": "Rozvrh kosenia",
     "next_start": "Najbližšie",
     "edge_cut": "Kosenie po krajoch",
+    "edge_width": "Šírka okraja",
     "ultrasonic": "Ultrazvukový senzor",
     "ultrasonic_distance": "Vzdialenosť ultrazvuku",
     "rain_sensor": "Dažďový senzor",

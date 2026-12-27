@@ -146,6 +146,7 @@
     "schedule": "Mowing schedule",
     "next_start": "Next start",
     "edge_cut": "Edge cutting",
+    "edge_width": "Edge width",
     "ultrasonic": "Ultrasonic sensor",
     "ultrasonic_distance": "Ultrasonic sensor distance",
     "rain_sensor": "Rain sensor",
