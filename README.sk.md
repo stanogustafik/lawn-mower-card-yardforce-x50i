@@ -52,18 +52,21 @@ upravíš v paneli alebo v karte rozvrhu z integrácie.
 2. Nainštaluj **Zapny Yardforce Mower Card** a obnov stránku.
 3. V úprave dashboardu zvoľ **Pridať kartu** a vyhľadaj **Zapny Yardforce Mower Card**.
 
-Aktualizácia zo staršej verzie nevyžaduje zmenu dashboardu, `type` karty ostáva rovnaký. Po
-aktualizácii sa pozri do **Nastavenia → Dashboardy → Zdroje**. Repozitár bol premenovaný,
-preto tam môžu byť dve položky karty. Ak je tam nová
-`/hacsfiles/zapny-yardforce-mower-card/…`, starú
-`/hacsfiles/lawn-mower-card-yardforce-x50i/…` zmaž.
+**Aktualizácia z verzie 0.4.0 alebo staršej:** karta má od verzie 0.5.0 nový názov aj súbor.
+
+1. Aktualizuj kartu v HACS a obnov stránku.
+2. V **Nastavenia → Dashboardy → Zdroje** nechaj
+   `/hacsfiles/zapny-yardforce-mower-card/zapny-yardforce-mower-card.js` a zmaž položky, ktoré
+   končia na `lawn-mower-card-yardforce-x50i.js`.
+3. V dashboarde zmeň `type: custom:lawn-mower-card-yardforce-x50i` na
+   `type: custom:zapny-yardforce-mower-card`. Ostatné možnosti ostávajú.
 
 ## Konfigurácia
 
 Väčšina možností je vo vizuálnom editore. V YAML:
 
 ```yaml
-type: custom:lawn-mower-card-yardforce-x50i
+type: custom:zapny-yardforce-mower-card
 entity: lawn_mower.yard_force_x50i
 ```
 

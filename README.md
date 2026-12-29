@@ -63,14 +63,17 @@ schedule itself, use the integration's own panel or schedule card.
 2. Download **Zapny Yardforce Mower Card** and reload the page.
 3. Edit a dashboard, choose **Add card** and find **Zapny Yardforce Mower Card**.
 
-Updating from an older version needs no change of the dashboard, the `type` of the card
-stays. After the update, look into **Settings > Dashboards > Resources**. The repository was
-renamed, so the card may be listed twice. If the new
-`/hacsfiles/zapny-yardforce-mower-card/…` is there, delete the old
-`/hacsfiles/lawn-mower-card-yardforce-x50i/…`.
+**Updating from 0.4.0 or older:** the card has a new name and a new file since 0.5.0.
 
-Without HACS, copy `lawn-mower-card-yardforce-x50i.js` to `config/www` and add
-`/local/lawn-mower-card-yardforce-x50i.js` as a JavaScript module in
+1. Update the card in HACS and reload the page.
+2. In **Settings > Dashboards > Resources**, keep
+   `/hacsfiles/zapny-yardforce-mower-card/zapny-yardforce-mower-card.js` and delete entries
+   that end with `lawn-mower-card-yardforce-x50i.js`.
+3. In your dashboard, change `type: custom:lawn-mower-card-yardforce-x50i` to
+   `type: custom:zapny-yardforce-mower-card`. The other options stay.
+
+Without HACS, copy `zapny-yardforce-mower-card.js` to `config/www` and add
+`/local/zapny-yardforce-mower-card.js` as a JavaScript module in
 **Settings > Dashboards > Resources**.
 
 ## Configuration
@@ -78,7 +81,7 @@ Without HACS, copy `lawn-mower-card-yardforce-x50i.js` to `config/www` and add
 Most options are in the visual editor. In YAML:
 
 ```yaml
-type: custom:lawn-mower-card-yardforce-x50i
+type: custom:zapny-yardforce-mower-card
 entity: lawn_mower.yard_force_x50i
 ```
 
@@ -173,7 +176,7 @@ my-custom-theme:
 You can use [`card-mod`][card-mod] to customize the card on per-card basis, like this:
 
 ```yaml
-type: 'custom:lawn-mower-card-yardforce-x50i'
+type: 'custom:zapny-yardforce-mower-card'
 style: |
   ha-card {
     --vc-background: #17A8F4;
@@ -202,7 +205,7 @@ npm install --ignore-scripts --legacy-peer-deps
 npm test
 ```
 
-`npm test` checks the code and builds `lawn-mower-card-yardforce-x50i.js`. HACS serves that
+`npm test` checks the code and builds `zapny-yardforce-mower-card.js`. HACS serves that
 file from the repository, so commit it with every change.
 
 ## Credits

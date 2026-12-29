@@ -52,7 +52,7 @@ if (!customElements.get('ha-icon-button')) {
   );
 }
 
-@customElement('lawn-mower-card-yardforce-x50i')
+@customElement('zapny-yardforce-mower-card')
 export class LawnMowerCard extends LitElement {
   @property({ attribute: false }) public hass!: HomeAssistant;
 
@@ -68,7 +68,7 @@ export class LawnMowerCard extends LitElement {
 
   public static async getConfigElement() {
     await import('./editor');
-    return document.createElement('lawn-mower-card-yardforce-x50i-editor');
+    return document.createElement('zapny-yardforce-mower-card-editor');
   }
 
   static getStubConfig(_: unknown, entities: string[]) {
@@ -943,7 +943,7 @@ declare global {
 window.customCards = window.customCards || [];
 window.customCards.push({
   preview: true,
-  type: 'lawn-mower-card-yardforce-x50i',
+  type: 'zapny-yardforce-mower-card',
   name: 'Zapny Yardforce Mower Card',
   description: localize('common.description'),
 });

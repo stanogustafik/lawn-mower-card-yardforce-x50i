@@ -1,9 +1,9 @@
 {
-  "name": "lawn-mower-card-yardforce-x50i",
-  "version": "0.4.0",
+  "name": "zapny-yardforce-mower-card",
+  "version": "0.5.0",
   "type": "module",
   "description": "Zapny Yardforce Mower Card: animated Yard Force mower for Home Assistant, based on cociweb/lawn-mower-card",
-  "main": "lawn-mower-card-yardforce-x50i.js",
+  "main": "zapny-yardforce-mower-card.js",
   "repository": {
     "type": "git",
     "url": "https://github.com/zapny-ha/zapny-yardforce-mower-card.git"

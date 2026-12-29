@@ -11,7 +11,7 @@ export type FrontendHass = Omit<HomeAssistant, 'config' | 'locale'> & {
 };
 
 /**
- * Entities of ha-yardforce-x50i by translation key, which stays the same when
+ * Entities of zapny-yardforce by translation key, which stays the same when
  * the user renames an entity. The mower may lack any of the settings.
  */
 export interface MowerEntities {
