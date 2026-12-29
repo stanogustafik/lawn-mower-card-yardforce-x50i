@@ -49,15 +49,16 @@
     "none": "Žiadna aktivita"
   },
   "common": {
-    "name": "Karta kosačky Yardforce",
-    "description": "Animovaná kosačka Yard Force s ovládaním, senzormi a vypínačom rozvrhu.",
+    "name": "Zapny Mower Card",
+    "description": "Animovaná kosačka Yard Force s ovládaním, nastaveniami a vypínačom rozvrhu.",
     "start": "Kosiť",
     "continue": "Pokračovať",
     "pause": "Pauza",
     "stop": "Zastaviť",
     "return_to_base": "Do stanice",
     "locate": "Nájsť kosačku",
-    "not_available": "Kosačka nie je dostupná"
+    "not_available": "Kosačka nie je dostupná",
+    "more_info": "Viac informácií"
   },
   "error": {
     "invalid_config": "Neplatná konfigurácia",
@@ -109,6 +110,6 @@
     "animated_aria_label_off": "Vypnúť pohyb",
     "show_settings": "Zobraziť nastavenia",
     "settings_collapsed": "Zbaliť nastavenia",
-    "code_only_note": "Poznámka: actions, stats a shortcuts sa dajú nastaviť len v editore kódu."
+    "code_only_note": "Možnosti actions, stats a shortcuts sa dajú nastaviť len v editore kódu."
   }
 }
