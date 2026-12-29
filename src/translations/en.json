@@ -66,8 +66,8 @@
     "off": "Off"
   },
   "common": {
-    "name": "Yard Force X50i Lawn Mower Card",
-    "description": "Animated Yard Force X50i with its controls, sensors and schedule switch.",
+    "name": "Yardforce Lawn Mower Card",
+    "description": "Animated Yard Force mower with its controls, sensors and schedule switch.",
     "start": "Mow",
     "continue": "Continue",
     "pause": "Pause",
@@ -116,6 +116,11 @@
   },
   "editor": {
     "entity": "Entity (Required)",
+    "model": "Mower Model",
+    "model_auto": "From the integration",
+    "drawing": "Animation",
+    "drawing_color": "Color",
+    "drawing_black_white": "Black and white",
     "battery": "Battery Sensor (Optional)",
     "map": "Map Camera (Optional)",
     "image": "Image (Optional)",

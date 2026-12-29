@@ -1,8 +1,8 @@
 {
   "name": "lawn-mower-card-yardforce-x50i",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
-  "description": "Animated Yard Force X50i card for Home Assistant, based on cociweb/lawn-mower-card",
+  "description": "Animated Yard Force mower card for Home Assistant, based on cociweb/lawn-mower-card",
   "main": "lawn-mower-card-yardforce-x50i.js",
   "repository": {
     "type": "git",

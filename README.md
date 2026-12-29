@@ -1,11 +1,21 @@
-# Yard Force X50i Lawn Mower Card
+# Yardforce Lawn Mower Card
 
-Dashboard card for [Home Assistant][home-assistant] with an animated Yard Force X50i and
+Dashboard card for [Home Assistant][home-assistant] with an animated Yard Force mower and
 the controls of the [ha-yardforce-x50i][integration] integration.
 
 It is a modified [cociweb/lawn-mower-card][upstream] 1.6.1.
 
 <img src="assets/card.png" alt="The card with the mower, its buttons and settings" width="300">
+
+## Mowers
+
+<img src="assets/models.png" alt="Six mowers, in color and in black and white" width="700">
+
+The card draws the X50i, X60i, X80i, X100i, AMIRO 350i and AMIRO 400i, in color or in black
+and white. It takes the model from the integration (0.7.0 or newer). You can choose another
+one in the card's editor. The model only changes the drawing.
+
+The X models share one body, and so do the two AMIRO models. They differ in the label.
 
 ## What it shows
 
@@ -33,8 +43,8 @@ schedule itself, use the integration's own panel or schedule card.
 
 1. In HACS, open the menu, choose **Custom repositories** and add
    `https://github.com/stanogustafik/lawn-mower-card-yardforce-x50i` as a **Dashboard**.
-2. Download **Yard Force X50i Lawn Mower Card** and reload the page.
-3. Edit a dashboard, choose **Add card** and find **Yard Force X50i Lawn Mower Card**.
+2. Download **Yardforce Lawn Mower Card** and reload the page.
+3. Edit a dashboard, choose **Add card** and find **Yardforce Lawn Mower Card**.
 
 Without HACS, copy `lawn-mower-card-yardforce-x50i.js` to `config/www` and add
 `/local/lawn-mower-card-yardforce-x50i.js` as a JavaScript module in
@@ -49,26 +59,28 @@ type: custom:lawn-mower-card-yardforce-x50i
 entity: lawn_mower.yard_force_x50i
 ```
 
-| Name                 |   Type    | Default      | Description                                                  |
-| -------------------- | :-------: | ------------ | ------------------------------------------------------------ |
-| `entity`             | `string`  | **Required** | The `lawn_mower` entity.                                     |
-| `show_settings`      | `boolean` | `true`       | Show the settings of the mower.                              |
-| `settings_collapsed` | `boolean` | `false`      | Fold the settings until you open them.                       |
-| `compact_view`       | `boolean` | `false`      | Small mower in one row with the status.                      |
-| `animated`           | `boolean` | `true`       | Animate the mower. The system setting to reduce motion wins. |
-| `image`              | `string`  | the X50i     | Path to your own image. It is not animated.                  |
-| `battery`            | `string`  | found        | Battery sensor, if it is not on the mower's device.          |
-| `temperature`        | `string`  | Optional     | Temperature sensor.                                          |
-| `humidity`           | `string`  | Optional     | Humidity sensor.                                             |
-| `map`                | `string`  | Optional     | Camera or image to show instead of the mower.                |
-| `map_refresh`        | `integer` | `5`          | Seconds between map updates.                                 |
-| `show_name`          | `boolean` | `true`       | Show the name.                                               |
-| `show_status`        | `boolean` | `true`       | Show the status.                                             |
-| `show_toolbar`       | `boolean` | `true`       | Show the buttons.                                            |
-| `show_shortcuts`     | `boolean` | `true`       | Show the shortcuts.                                          |
-| `stats`              | `object`  | Optional     | Custom statistics for each state.                            |
-| `actions`            | `object`  | Optional     | Your own services for the buttons.                           |
-| `shortcuts`          |  `array`  | Optional     | Extra buttons with your own services.                        |
+| Name                 |   Type    | Default      | Description                                                                                    |
+| -------------------- | :-------: | ------------ | ---------------------------------------------------------------------------------------------- |
+| `entity`             | `string`  | **Required** | The `lawn_mower` entity.                                                                       |
+| `show_settings`      | `boolean` | `true`       | Show the settings of the mower.                                                                |
+| `settings_collapsed` | `boolean` | `false`      | Fold the settings until you open them.                                                         |
+| `compact_view`       | `boolean` | `false`      | Small mower in one row with the status.                                                        |
+| `animated`           | `boolean` | `true`       | Animate the mower. The system setting to reduce motion wins.                                   |
+| `model`              | `string`  | `auto`       | `x50i`, `x60i`, `x80i`, `x100i`, `amiro_350i` or `amiro_400i`. `auto` follows the integration. |
+| `drawing`            | `string`  | `color`      | `color` or `black_white`.                                                                      |
+| `image`              | `string`  | Optional     | Path to your own image instead of the mower. It is not animated.                               |
+| `battery`            | `string`  | found        | Battery sensor, if it is not on the mower's device.                                            |
+| `temperature`        | `string`  | Optional     | Temperature sensor.                                                                            |
+| `humidity`           | `string`  | Optional     | Humidity sensor.                                                                               |
+| `map`                | `string`  | Optional     | Camera or image to show instead of the mower.                                                  |
+| `map_refresh`        | `integer` | `5`          | Seconds between map updates.                                                                   |
+| `show_name`          | `boolean` | `true`       | Show the name.                                                                                 |
+| `show_status`        | `boolean` | `true`       | Show the status.                                                                               |
+| `show_toolbar`       | `boolean` | `true`       | Show the buttons.                                                                              |
+| `show_shortcuts`     | `boolean` | `true`       | Show the shortcuts.                                                                            |
+| `stats`              | `object`  | Optional     | Custom statistics for each state.                                                              |
+| `actions`            | `object`  | Optional     | Your own services for the buttons.                                                             |
+| `shortcuts`          |  `array`  | Optional     | Extra buttons with your own services.                                                          |
 
 ### `stats` object
 
@@ -164,7 +176,8 @@ file from the repository, so commit it with every change.
 - [Benedikt Hübschen][bhuebschen], who first turned the vacuum card into a mower card
 - [Denys Dovhan][denysdovhan], author of the vacuum card
 
-The drawing of the mower is original. This project is not affiliated with Yard Force.
+The drawings of the mowers are original. The black and white ones follow the style and
+movement of the drawing in cociweb/lawn-mower-card. This project is not affiliated with Yard Force.
 
 ## License
 

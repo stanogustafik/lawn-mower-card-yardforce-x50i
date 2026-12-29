@@ -7,6 +7,7 @@ import { Template } from './types';
 import { LawnMowerCardConfig } from './types';
 import styles from './editor.css';
 import { findMowerEntities } from './yardforce';
+import { findModel, integrationModel, MODELS } from './models';
 
 @customElement('lawn-mower-card-yardforce-x50i-editor')
 export class LawnMowerCardEditor
@@ -51,6 +52,54 @@ export class LawnMowerCardEditor
             .required=${true}
             @value-changed=${this.valueChanged}
             .configValue=${'entity'}
+          ></ha-selector>
+        </div>
+
+        <div class="option">
+          <ha-selector
+            .hass=${this.hass}
+            .selector=${{
+              select: {
+                mode: 'dropdown',
+                options: [
+                  {
+                    value: 'auto',
+                    label: `${localize('editor.model_auto')} (${
+                      MODELS[integrationModel(this.hass, this.config.entity)]
+                    })`,
+                  },
+                  ...Object.entries(MODELS).map(([value, label]) => ({
+                    value,
+                    label,
+                  })),
+                ],
+              },
+            }}
+            .label=${localize('editor.model')}
+            .value=${findModel(this.config.model) ?? 'auto'}
+            .required=${true}
+            @value-changed=${this.valueChanged}
+            .configValue=${'model'}
+          ></ha-selector>
+        </div>
+
+        <div class="option">
+          <ha-selector
+            .hass=${this.hass}
+            .selector=${{
+              select: {
+                mode: 'dropdown',
+                options: ['color', 'black_white'].map((value) => ({
+                  value,
+                  label: localize(`editor.drawing_${value}`),
+                })),
+              },
+            }}
+            .label=${localize('editor.drawing')}
+            .value=${this.config.drawing ?? 'color'}
+            .required=${true}
+            @value-changed=${this.valueChanged}
+            .configValue=${'drawing'}
           ></ha-selector>
         </div>
 
