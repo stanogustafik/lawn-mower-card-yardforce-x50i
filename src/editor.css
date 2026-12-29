@@ -1,19 +1,5 @@
-.card-config {
-  flex-direction: column;
-  display: flex;
-  gap: 10px;
-}
-
-.option {
-  display: block;
-  align-items: center;
-}
-
-.option ha-switch {
-  margin-right: 10px;
-}
-
-.option ha-select,
-.option ha-textfield {
-  width: 100%;
+.note {
+  margin: 16px 0 0;
+  color: var(--secondary-text-color);
+  font-size: 14px;
 }

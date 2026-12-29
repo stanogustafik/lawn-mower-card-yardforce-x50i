@@ -9,6 +9,21 @@ import styles from './editor.css';
 import { findMowerEntities } from './yardforce';
 import { findModel, integrationModel, MODELS } from './models';
 
+type FormData = Record<string, unknown>;
+
+/** What the card does when an option is not in its configuration. */
+const DEFAULTS = {
+  drawing: 'color',
+  compact_view: false,
+  show_name: true,
+  show_status: true,
+  show_toolbar: true,
+  show_shortcuts: true,
+  show_settings: true,
+  settings_collapsed: false,
+  animated: true,
+};
+
 @customElement('lawn-mower-card-yardforce-x50i-editor')
 export class LawnMowerCardEditor
   extends LitElement
@@ -18,18 +33,86 @@ export class LawnMowerCardEditor
 
   @state() private config!: LawnMowerCardConfig;
 
-  @state() private image? = undefined;
-  @state() private compact_view = false;
-  @state() private show_name = true;
-  @state() private show_status = true;
-  @state() private show_toolbar = true;
-  @state() private show_shortcuts = true;
-  @state() private show_settings = true;
-  @state() private settings_collapsed = false;
-  @state() private animated = true;
-
   setConfig(config: LovelaceCardConfig & LawnMowerCardConfig): void {
     this.config = config;
+  }
+
+  private get data(): FormData {
+    return {
+      ...DEFAULTS,
+      ...this.config,
+      model: findModel(this.config.model) ?? 'auto',
+      battery:
+        this.config.battery ||
+        findMowerEntities(this.hass, this.config.entity).battery,
+    };
+  }
+
+  private get schema() {
+    const select = (options: { value: string; label?: string }[]) => ({
+      select: { mode: 'dropdown', options },
+    });
+    const switches = (...names: (keyof typeof DEFAULTS)[]) =>
+      names.map((name) => ({ name, selector: { boolean: {} } }));
+    const model = MODELS[integrationModel(this.hass, this.config.entity)];
+
+    return [
+      {
+        name: 'entity',
+        required: true,
+        selector: { entity: { domain: 'lawn_mower' } },
+      },
+      {
+        name: '',
+        type: 'grid',
+        schema: [
+          {
+            name: 'model',
+            required: true,
+            selector: select([
+              {
+                value: 'auto',
+                label: `${localize('editor.model_auto')} (${model})`,
+              },
+              ...Object.entries(MODELS).map(([value, label]) => ({
+                value,
+                label,
+              })),
+            ]),
+          },
+          {
+            name: 'drawing',
+            required: true,
+            selector: select(
+              ['color', 'black_white'].map((value) => ({
+                value,
+                label: localize(`editor.drawing_${value}`),
+              })),
+            ),
+          },
+        ],
+      },
+      {
+        name: '',
+        type: 'grid',
+        schema: switches(
+          'compact_view',
+          'animated',
+          'show_name',
+          'show_status',
+          'show_toolbar',
+          'show_shortcuts',
+          'show_settings',
+          'settings_collapsed',
+        ),
+      },
+      {
+        name: 'battery',
+        selector: { entity: { domain: 'sensor', device_class: 'battery' } },
+      },
+      { name: 'map', selector: { entity: { domain: ['camera', 'image'] } } },
+      { name: 'image', selector: { text: {} } },
+    ];
   }
 
   protected render(): Template {
@@ -38,267 +121,47 @@ export class LawnMowerCardEditor
     }
 
     return html`
-      <div class="card-config">
-        <div class="option">
-          <ha-selector
-            .hass=${this.hass}
-            .selector=${{
-              entity: {
-                domain: 'lawn_mower',
-              },
-            }}
-            .label=${localize('editor.entity')}
-            .value=${this.config.entity}
-            .required=${true}
-            @value-changed=${this.valueChanged}
-            .configValue=${'entity'}
-          ></ha-selector>
-        </div>
-
-        <div class="option">
-          <ha-selector
-            .hass=${this.hass}
-            .selector=${{
-              select: {
-                mode: 'dropdown',
-                options: [
-                  {
-                    value: 'auto',
-                    label: `${localize('editor.model_auto')} (${
-                      MODELS[integrationModel(this.hass, this.config.entity)]
-                    })`,
-                  },
-                  ...Object.entries(MODELS).map(([value, label]) => ({
-                    value,
-                    label,
-                  })),
-                ],
-              },
-            }}
-            .label=${localize('editor.model')}
-            .value=${findModel(this.config.model) ?? 'auto'}
-            .required=${true}
-            @value-changed=${this.valueChanged}
-            .configValue=${'model'}
-          ></ha-selector>
-        </div>
-
-        <div class="option">
-          <ha-selector
-            .hass=${this.hass}
-            .selector=${{
-              select: {
-                mode: 'dropdown',
-                options: ['color', 'black_white'].map((value) => ({
-                  value,
-                  label: localize(`editor.drawing_${value}`),
-                })),
-              },
-            }}
-            .label=${localize('editor.drawing')}
-            .value=${this.config.drawing ?? 'color'}
-            .required=${true}
-            @value-changed=${this.valueChanged}
-            .configValue=${'drawing'}
-          ></ha-selector>
-        </div>
-
-        <div class="option">
-          <ha-selector
-            .hass=${this.hass}
-            .selector=${{
-              entity: {
-                domain: 'sensor',
-                device_class: 'battery',
-              },
-            }}
-            .label=${localize('editor.battery')}
-            .value=${this.config.battery || findMowerEntities(this.hass, this.config.entity).battery}
-            @value-changed=${this.valueChanged}
-            .configValue=${'battery'}
-          ></ha-selector>
-        </div>
-
-        <div class="option">
-          <ha-selector
-            .hass=${this.hass}
-            .selector=${{
-              entity: {
-                domain: ['camera', 'image'],
-              },
-            }}
-            .label=${localize('editor.map')}
-            .value=${this.config.map}
-            @value-changed=${this.valueChanged}
-            .configValue=${'map'}
-          ></ha-selector>
-        </div>
-
-        <div class="option">
-          <ha-selector
-            .hass=${this.hass}
-            .selector=${{ text: {} }}
-            .label=${localize('editor.image')}
-            .value=${this.config.image ?? this.image}
-            .required=${false}
-            @value-changed=${this.valueChanged}
-            .configValue=${'image'}
-          ></ha-selector>
-        </div>
-
-        <div class="option">
-          <ha-switch
-            aria-label=${localize(
-              this.compact_view
-                ? 'editor.compact_view_aria_label_off'
-                : 'editor.compact_view_aria_label_on',
-            )}
-            .checked=${Boolean(this.config.compact_view ?? this.compact_view)}
-            .configValue=${'compact_view'}
-            @change=${this.valueChanged}
-          >
-          </ha-switch>
-          ${localize('editor.compact_view')}
-        </div>
-
-        <div class="option">
-          <ha-switch
-            aria-label=${localize(
-              this.show_name
-                ? 'editor.show_name_aria_label_off'
-                : 'editor.show_name_aria_label_on',
-            )}
-            .checked=${Boolean(this.config.show_name ?? this.show_name)}
-            .configValue=${'show_name'}
-            @change=${this.valueChanged}
-          >
-          </ha-switch>
-          ${localize('editor.show_name')}
-        </div>
-
-        <div class="option">
-          <ha-switch
-            aria-label=${localize(
-              this.show_status
-                ? 'editor.show_status_aria_label_off'
-                : 'editor.show_status_aria_label_on',
-            )}
-            .checked=${Boolean(this.config.show_status ?? this.show_status)}
-            .configValue=${'show_status'}
-            @change=${this.valueChanged}
-          >
-          </ha-switch>
-          ${localize('editor.show_status')}
-        </div>
-
-        <div class="option">
-          <ha-switch
-            aria-label=${localize(
-              this.show_toolbar
-                ? 'editor.show_toolbar_aria_label_off'
-                : 'editor.show_toolbar_aria_label_on',
-            )}
-            .checked=${Boolean(this.config.show_toolbar ?? this.show_toolbar)}
-            .configValue=${'show_toolbar'}
-            @change=${this.valueChanged}
-          >
-          </ha-switch>
-          ${localize('editor.show_toolbar')}
-        </div>
-
-        <div class="option">
-          <ha-switch
-            aria-label=${localize(
-              this.show_shortcuts
-                ? 'editor.show_shortcuts_aria_label_off'
-                : 'editor.show_shortcuts_aria_label_on',
-            )}
-            .checked=${Boolean(
-              this.config.show_shortcuts ?? this.show_shortcuts,
-            )}
-            .configValue=${'show_shortcuts'}
-            @change=${this.valueChanged}
-          >
-          </ha-switch>
-          ${localize('editor.show_shortcuts')}
-        </div>
-
-        <div class="option">
-          <ha-switch
-            aria-label=${localize('editor.show_settings')}
-            .checked=${Boolean(this.config.show_settings ?? this.show_settings)}
-            .configValue=${'show_settings'}
-            @change=${this.valueChanged}
-          >
-          </ha-switch>
-          ${localize('editor.show_settings')}
-        </div>
-
-        <div class="option">
-          <ha-switch
-            aria-label=${localize('editor.settings_collapsed')}
-            .checked=${Boolean(this.config.settings_collapsed ?? this.settings_collapsed)}
-            .configValue=${'settings_collapsed'}
-            @change=${this.valueChanged}
-          >
-          </ha-switch>
-          ${localize('editor.settings_collapsed')}
-        </div>
-
-        <div class="option">
-          <ha-switch
-            aria-label=${localize(
-              this.animated
-                ? 'editor.animated_aria_label_off'
-                : 'editor.animated_aria_label_on',
-            )}
-            .checked=${Boolean(this.config.animated ?? this.animated)}
-            .configValue=${'animated'}
-            @change=${this.valueChanged}
-          >
-          </ha-switch>
-          ${localize('editor.animated')}
-        </div>
-
-        <strong>${localize('editor.code_only_note')}</strong>
-      </div>
+      <ha-form
+        .hass=${this.hass}
+        .data=${this.data}
+        .schema=${this.schema}
+        .computeLabel=${({ name }: { name: string }) =>
+          localize(`editor.${name}`)}
+        @value-changed=${this.valueChanged}
+      ></ha-form>
+      <p class="note">${localize('editor.code_only_note')}</p>
     `;
   }
 
-  private valueChanged(event: Event): void {
-    if (!this.config || !this.hass || !event.target) {
-      return;
+  /** Write only what the user changed, so that defaults stay out of the configuration. */
+  private valueChanged(event: CustomEvent<{ value: FormData }>): void {
+    event.stopPropagation();
+    const before = this.data;
+    const config = { ...this.config } as unknown as FormData;
+    let changed = false;
+
+    for (const [key, value] of Object.entries(event.detail.value)) {
+      if (value === before[key]) {
+        continue;
+      }
+      changed = true;
+      if (value === undefined || value === '') {
+        delete config[key];
+      } else {
+        config[key] = value;
+      }
     }
-    const target = event.target as HTMLElement & {
-      configValue?: string;
-      dataset?: { configValue?: string };
-      checked?: boolean;
-    };
-    const configValue = target.configValue || target.dataset?.configValue;
-
-    // A cleared selector sends an event without a value.
-    const value =
-      event.type === 'value-changed'
-        ? (event as CustomEvent<{ value?: string }>).detail.value
-        : target.checked;
-
-    if (
-      !configValue ||
-      this.config[configValue as keyof LawnMowerCardConfig] === value
-    ) {
-      return;
+    for (const key of Object.keys(before)) {
+      if (!(key in event.detail.value) && key in config) {
+        changed = true;
+        delete config[key];
+      }
     }
 
-    // Deep copy to avoid read-only property issues
-    const newConfig = JSON.parse(JSON.stringify(this.config));
-    if (value === undefined || value === '') {
-      delete newConfig[configValue];
-    } else {
-      newConfig[configValue] = value;
+    if (changed) {
+      this.config = config as unknown as LawnMowerCardConfig;
+      fireEvent(this, 'config-changed', { config: this.config });
     }
-    this.config = newConfig;
-
-    fireEvent(this, 'config-changed', { config: this.config });
   }
 
   static get styles() {

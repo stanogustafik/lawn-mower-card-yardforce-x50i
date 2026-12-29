@@ -40,9 +40,9 @@ registerTemplates();
 const PKG_VERSION = 'PKG_VERSION_VALUE';
 
 console.info(
-  `%c YARDFORCE-LAWN-MOWER-CARD %c ${PKG_VERSION}`,
-  'color: white; background: blue; font-weight: 700;',
-  'color: blue; background: white; font-weight: 700;',
+  `%c ZAPNY-MOWER-CARD %c ${PKG_VERSION}`,
+  'color: #ffb400; background: #0f1b2d; font-weight: 700;',
+  'color: #0f1b2d; background: #ffb400; font-weight: 700;',
 );
 
 if (!customElements.get('ha-icon-button')) {
@@ -322,10 +322,10 @@ export class LawnMowerCard extends LitElement {
     }
 
     return html`
-      <div class="tip" @click="${() => this.handleMore(entityId)}">
+      <button class="tip" @click="${() => this.handleMore(entityId)}">
         <ha-icon icon="${battery_icon}"></ha-icon>
         <span class="icon-title">${battery_level}%</span>
-      </div>
+      </button>
     `;
   }
 
@@ -345,12 +345,12 @@ export class LawnMowerCard extends LitElement {
     }
 
     return html`
-      <div class="tip" @click="${() => this.handleMore(entityId)}">
+      <button class="tip" @click="${() => this.handleMore(entityId)}">
         <ha-icon icon="${icon}"></ha-icon>
         <span class="icon-title"
           >${value}${this.hass.states[entityId].attributes.unit_of_measurement ?? '°C'}</span
         >
-      </div>
+      </button>
     `;
   }
 
@@ -370,10 +370,10 @@ export class LawnMowerCard extends LitElement {
     }
 
     return html`
-      <div class="tip" @click="${() => this.handleMore(entityId)}">
+      <button class="tip" @click="${() => this.handleMore(entityId)}">
         <ha-icon icon="${icon}"></ha-icon>
         <span class="icon-title">${value}%</span>
-      </div>
+      </button>
     `;
   }
 
@@ -506,6 +506,20 @@ export class LawnMowerCard extends LitElement {
     return localize(`status.${actual.toLowerCase()}`) || actual;
   }
 
+  /** A mark next to the text of the status: the mower works or needs help. */
+  private renderStatusMark(): Template {
+    const state = this.entity?.state;
+    if (state === 'error') {
+      return html`<ha-icon
+        class="status-error"
+        icon="mdi:alert-circle-outline"
+      ></ha-icon>`;
+    }
+    return state === 'mowing' || state === 'returning' || this.isCharging
+      ? html`<span class="status-dot"></span>`
+      : nothing;
+  }
+
   private renderStatus(): Template {
     if (!this.config.show_status) {
       return nothing;
@@ -513,7 +527,8 @@ export class LawnMowerCard extends LitElement {
     const status = this.getStatusText();
 
     return html`
-      <div class="status">
+      <div class="status" role="status">
+        ${this.renderStatusMark()}
         <span class="status-text" title="${status}">${status}</span>
         ${this.requestInProgress ? html`<span class="spinner"></span>` : ''}
       </div>
@@ -571,7 +586,7 @@ export class LawnMowerCard extends LitElement {
   ): Template {
     return html`
       <button
-        class="action"
+        class="action ${defaultService === 'start_mowing' ? 'primary' : ''}"
         ?disabled=${this.entity?.state === 'unavailable'}
         @click="${this.handleLawnMowerAction(action, {
           defaultService,
@@ -871,6 +886,7 @@ export class LawnMowerCard extends LitElement {
               </div>
               <ha-icon-button
                 class="more-info"
+                label="${localize('common.more_info')}"
                 icon="mdi:dots-vertical"
                 ?more-info="true"
                 @click="${() => this.handleMore()}"
@@ -894,6 +910,7 @@ export class LawnMowerCard extends LitElement {
             </div>
             <ha-icon-button
               class="more-info"
+              label="${localize('common.more_info')}"
               icon="mdi:dots-vertical"
               ?more-info="true"
               @click="${() => this.handleMore()}"
@@ -927,6 +944,6 @@ window.customCards = window.customCards || [];
 window.customCards.push({
   preview: true,
   type: 'lawn-mower-card-yardforce-x50i',
-  name: localize('common.name'),
+  name: 'Zapny Mower Card',
   description: localize('common.description'),
 });
