@@ -24,7 +24,7 @@ const DEFAULTS = {
   animated: true,
 };
 
-@customElement('lawn-mower-card-yardforce-x50i-editor')
+@customElement('zapny-yardforce-mower-card-editor')
 export class LawnMowerCardEditor
   extends LitElement
   implements LovelaceCardEditor

@@ -85,7 +85,7 @@ export default {
   input: 'src/lawn-mower-card.ts',
   output: {
     // HACS serves this file from the repository, so it is committed.
-    file: 'lawn-mower-card-yardforce-x50i.js',
+    file: 'zapny-yardforce-mower-card.js',
     format: 'es',
     inlineDynamicImports: true,
   },
