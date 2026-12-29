@@ -1,7 +1,7 @@
 # Yardforce Lawn Mower Card
 
 Dashboard card for [Home Assistant][home-assistant] with an animated Yard Force mower and
-the controls of the [ha-yardforce-x50i][integration] integration.
+the controls of the [zapny-yardforce][integration] integration.
 
 It is a modified [cociweb/lawn-mower-card][upstream] 1.6.1.
 
@@ -42,7 +42,7 @@ schedule itself, use the integration's own panel or schedule card.
 ## Installation
 
 1. In HACS, open the menu, choose **Custom repositories** and add
-   `https://github.com/zapny-ha/lawn-mower-card-yardforce-x50i` as a **Dashboard**.
+   `https://github.com/zapny-ha/zapny-yardforce-mower-card` as a **Dashboard**.
 2. Download **Yardforce Lawn Mower Card** and reload the page.
 3. Edit a dashboard, choose **Add card** and find **Yardforce Lawn Mower Card**.
 
@@ -184,7 +184,7 @@ movement of the drawing in cociweb/lawn-mower-card. This project is not affiliat
 [MIT](LICENSE.md)
 
 [home-assistant]: https://www.home-assistant.io/
-[integration]: https://github.com/zapny-ha/ha-yardforce-x50i
+[integration]: https://github.com/zapny-ha/zapny-yardforce
 [upstream]: https://github.com/cociweb/lawn-mower-card
 [ha-scripts]: https://www.home-assistant.io/docs/scripts/
 [card-mod]: https://github.com/thomasloven/lovelace-card-mod
