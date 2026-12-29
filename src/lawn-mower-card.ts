@@ -944,6 +944,6 @@ window.customCards = window.customCards || [];
 window.customCards.push({
   preview: true,
   type: 'lawn-mower-card-yardforce-x50i',
-  name: 'Zapny Mower Card',
+  name: 'Zapny Yardforce Mower Card',
   description: localize('common.description'),
 });

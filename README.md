@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="assets/icon.png" width="128" alt="Zapny Mower Card">
+  <img src="assets/icon.png" width="128" alt="Zapny Yardforce Mower Card">
 </p>
 
-<h1 align="center">Zapny Mower Card</h1>
+<h1 align="center">Zapny Yardforce Mower Card</h1>
 
 <p align="center">
   <a href="#slovensky">Slovensky</a> · <a href="#english">English</a> · <a href="https://zapny.eu">zapny.eu</a>
@@ -17,8 +17,8 @@
 
 ## Slovensky
 
-**Zapny Mower Card** je karta na dashboard [Home Assistantu][home-assistant] s animovanou
-kosačkou Yard Force a ovládaním integrácie [Zapny Mower][integration]. Je súčasťou rodiny
+**Zapny Yardforce Mower Card** je karta na dashboard [Home Assistantu][home-assistant] s animovanou
+kosačkou Yard Force a ovládaním integrácie [Zapny Yardforce][integration]. Je súčasťou rodiny
 [Zapny](https://zapny.eu): malé, spoľahlivé doplnky pre Home Assistant.
 
 Vychádza z karty [cociweb/lawn-mower-card][upstream] 1.6.1 (MIT).
@@ -51,8 +51,8 @@ upravíš v paneli alebo v karte rozvrhu z integrácie.
 
 1. HACS → ⋮ → **Vlastné repozitáre** → vlož
    `https://github.com/zapny-ha/zapny-yardforce-mower-card` → typ **Dashboard**.
-2. Nainštaluj **Zapny Mower Card** a obnov stránku.
-3. V úprave dashboardu zvoľ **Pridať kartu** a vyhľadaj **Zapny Mower Card**.
+2. Nainštaluj **Zapny Yardforce Mower Card** a obnov stránku.
+3. V úprave dashboardu zvoľ **Pridať kartu** a vyhľadaj **Zapny Yardforce Mower Card**.
 
 Aktualizácia zo staršej verzie nevyžaduje zmenu dashboardu, `type` karty ostáva rovnaký. Po
 aktualizácii sa pozri do **Nastavenia → Dashboardy → Zdroje**. Repozitár bol premenovaný,
@@ -119,8 +119,8 @@ Karta je odvodená z [cociweb/lawn-mower-card][upstream] (MIT). Pôvodní autori
 
 ## English
 
-**Zapny Mower Card** is a dashboard card for [Home Assistant][home-assistant] with an
-animated Yard Force mower and the controls of the [Zapny Mower][integration] integration. It
+**Zapny Yardforce Mower Card** is a dashboard card for [Home Assistant][home-assistant] with an
+animated Yard Force mower and the controls of the [Zapny Yardforce][integration] integration. It
 is part of the [Zapny](https://zapny.eu) family: small, dependable add-ons for Home
 Assistant.
 
@@ -164,8 +164,8 @@ schedule itself, use the integration's own panel or schedule card.
 
 1. In HACS, open the menu, choose **Custom repositories** and add
    `https://github.com/zapny-ha/zapny-yardforce-mower-card` as a **Dashboard**.
-2. Download **Zapny Mower Card** and reload the page.
-3. Edit a dashboard, choose **Add card** and find **Zapny Mower Card**.
+2. Download **Zapny Yardforce Mower Card** and reload the page.
+3. Edit a dashboard, choose **Add card** and find **Zapny Yardforce Mower Card**.
 
 Updating from an older version needs no change of the dashboard, the `type` of the card
 stays. After the update, look into **Settings > Dashboards > Resources**. The repository was
