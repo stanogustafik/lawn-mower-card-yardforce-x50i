@@ -10,6 +10,11 @@ declare module './styles.css' {
   export default content;
 }
 
+declare module './mower-line.css' {
+  const content: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+  export default content;
+}
+
 declare module './mower-scene.css' {
   const content: any; // eslint-disable-line @typescript-eslint/no-explicit-any
   export default content;
@@ -59,6 +64,11 @@ declare module 'lit' {
   }
 
   export function html(
+    strings: TemplateStringsArray,
+    ...values: any[] // eslint-disable-line @typescript-eslint/no-explicit-any
+  ): TemplateResult;
+
+  export function svg(
     strings: TemplateStringsArray,
     ...values: any[] // eslint-disable-line @typescript-eslint/no-explicit-any
   ): TemplateResult;

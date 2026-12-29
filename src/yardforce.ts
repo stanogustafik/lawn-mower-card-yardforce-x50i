@@ -4,6 +4,7 @@ import { HassEntity } from './types';
 /** The parts of the frontend's `hass` that custom-card-helpers doesn't type. */
 export type FrontendHass = Omit<HomeAssistant, 'config' | 'locale'> & {
   entities?: Record<string, { device_id?: string; translation_key?: string }>;
+  devices?: Record<string, { model?: string | null }>;
   locale?: { language?: string; time_zone?: string };
   config?: { time_zone?: string };
   formatEntityState?: (entity: HassEntity) => string;

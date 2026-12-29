@@ -11,7 +11,10 @@ import get from 'lodash/get';
 import localize, { localizeValue } from './localize';
 import styles from './styles.css';
 import sceneStyles from './mower-scene.css';
+import lineStyles from './mower-line.css';
 import { mowerScene, SceneState } from './mower-scene';
+import { mowerLine } from './mower-line';
+import { findModel, integrationModel } from './models';
 import {
   findMowerEntities,
   formatDateTime,
@@ -37,7 +40,7 @@ registerTemplates();
 const PKG_VERSION = 'PKG_VERSION_VALUE';
 
 console.info(
-  `%c LAWN-MOWER-CARD-YARDFORCE-X50I %c ${PKG_VERSION}`,
+  `%c YARDFORCE-LAWN-MOWER-CARD %c ${PKG_VERSION}`,
   'color: white; background: blue; font-weight: 700;',
   'color: blue; background: white; font-weight: 700;',
 );
@@ -60,7 +63,7 @@ export class LawnMowerCard extends LitElement {
   @state() private thumbUpdater: ReturnType<typeof setInterval> | null = null;
 
   static get styles(): CSSResultGroup {
-    return [styles, sceneStyles] as unknown as CSSResultGroup;
+    return [styles, sceneStyles, lineStyles] as unknown as CSSResultGroup;
   }
 
   public static async getConfigElement() {
@@ -118,6 +121,7 @@ export class LawnMowerCard extends LitElement {
     const hass = this.hass as unknown as FrontendHass;
     return (
       old.entities !== hass.entities ||
+      old.devices !== hass.devices ||
       old.locale !== hass.locale ||
       this.watchedEntities.some((id) => old.states[id] !== hass.states[id])
     );
@@ -396,9 +400,13 @@ export class LawnMowerCard extends LitElement {
       `;
     }
 
+    const draw = this.config.drawing === 'black_white' ? mowerLine : mowerScene;
     return html`
       <div class="mower-scene" @click="${() => this.handleMore()}">
-        ${mowerScene({
+        ${draw({
+          model:
+            findModel(this.config.model) ??
+            integrationModel(this.hass, this.config.entity),
           state: this.getSceneState(state),
           charging: this.isCharging,
           animated: this.config.animated,

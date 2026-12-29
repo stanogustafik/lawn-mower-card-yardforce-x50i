@@ -77,6 +77,9 @@ export interface LawnMowerCardConfig {
   map: string;
   map_refresh: number;
   image: string;
+  /** One of MODELS. Anything else follows the integration. */
+  model: string;
+  drawing: 'color' | 'black_white';
   animated: boolean;
   battery: string;
   temperature: string;

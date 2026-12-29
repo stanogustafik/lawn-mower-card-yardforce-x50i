@@ -49,8 +49,8 @@
     "none": "Žiadna aktivita"
   },
   "common": {
-    "name": "Karta kosačky Yard Force X50i",
-    "description": "Animovaná kosačka Yard Force X50i s ovládaním, senzormi a vypínačom rozvrhu.",
+    "name": "Karta kosačky Yardforce",
+    "description": "Animovaná kosačka Yard Force s ovládaním, senzormi a vypínačom rozvrhu.",
     "start": "Kosiť",
     "continue": "Pokračovať",
     "pause": "Pauza",
@@ -81,6 +81,11 @@
   },
   "editor": {
     "entity": "Entita (povinná)",
+    "model": "Model kosačky",
+    "model_auto": "Podľa integrácie",
+    "drawing": "Animácia",
+    "drawing_color": "Farebná",
+    "drawing_black_white": "Čiernobiela",
     "battery": "Senzor batérie (voliteľný)",
     "map": "Kamera s mapou (voliteľná)",
     "image": "Obrázok (voliteľný)",
@@ -99,9 +104,9 @@
     "show_shortcuts": "Zobraziť skratky",
     "show_shortcuts_aria_label_on": "Zapnúť zobrazenie skratiek",
     "show_shortcuts_aria_label_off": "Vypnúť zobrazenie skratiek",
-    "animated": "Animácia",
-    "animated_aria_label_on": "Zapnúť animáciu",
-    "animated_aria_label_off": "Vypnúť animáciu",
+    "animated": "Pohyb kosačky",
+    "animated_aria_label_on": "Zapnúť pohyb",
+    "animated_aria_label_off": "Vypnúť pohyb",
     "show_settings": "Zobraziť nastavenia",
     "settings_collapsed": "Zbaliť nastavenia",
     "code_only_note": "Poznámka: actions, stats a shortcuts sa dajú nastaviť len v editore kódu."

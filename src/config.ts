@@ -18,6 +18,8 @@ export default function buildConfig(
     map: config.map ?? '',
     map_refresh: config.map_refresh ?? 5,
     image: config.image || 'default',
+    model: config.model ?? 'auto',
+    drawing: config.drawing ?? 'color',
     animated: config.animated ?? true,
     battery: config.battery ?? '',
     temperature: config.temperature ?? '',
