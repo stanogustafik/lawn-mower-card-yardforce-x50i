@@ -6,7 +6,7 @@
   "main": "lawn-mower-card-yardforce-x50i.js",
   "repository": {
     "type": "git",
-    "url": "https://github.com/stanogustafik/lawn-mower-card-yardforce-x50i.git"
+    "url": "https://github.com/zapny-ha/zapny-yardforce-mower-card.git"
   },
   "scripts": {
     "start": "node node_modules/rollup/dist/bin/rollup -c --watch",
