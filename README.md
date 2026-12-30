@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://hacs.xyz"><img src="https://img.shields.io/badge/HACS-Custom-orange.svg" alt="HACS Custom"></a>
+  <a href="https://www.home-assistant.io/integrations/marketplace/"><img src="https://img.shields.io/badge/Marketplace-Custom-orange.svg" alt="Marketplace: custom repository"></a>
   <img src="https://img.shields.io/github/v/release/zapny-ha/zapny-yardforce-mower-card" alt="Release">
 </p>
 
@@ -58,21 +58,24 @@ schedule itself, use the integration's own panel or schedule card.
 
 ## Installation
 
-1. In HACS, open the menu, choose **Custom repositories** and add
-   `https://github.com/zapny-ha/zapny-yardforce-mower-card` as a **Dashboard**.
-2. Download **Zapny Yardforce Mower Card** and reload the page.
+1. Go to **Settings > Marketplace**, select **Add from link** and enter
+   `https://github.com/zapny-ha/zapny-yardforce-mower-card`.
+2. Install **Zapny Yardforce Mower Card** and reload the page.
 3. Edit a dashboard, choose **Add card** and find **Zapny Yardforce Mower Card**.
+
+On Home Assistant 2026.10 or older, add the same link in HACS under **Custom repositories**,
+type **Dashboard**.
 
 **Updating from 0.4.0 or older:** the card has a new name and a new file since 0.5.0.
 
-1. Update the card in HACS and reload the page.
-2. In **Settings > Dashboards > Resources**, keep
-   `/hacsfiles/zapny-yardforce-mower-card/zapny-yardforce-mower-card.js` and delete entries
+1. Update the card in the Marketplace and reload the page.
+2. In **Settings > Dashboards > Resources**, keep the entry that ends with
+   `zapny-yardforce-mower-card.js` and delete entries
    that end with `lawn-mower-card-yardforce-x50i.js`.
 3. In your dashboard, change `type: custom:lawn-mower-card-yardforce-x50i` to
    `type: custom:zapny-yardforce-mower-card`. The other options stay.
 
-Without HACS, copy `zapny-yardforce-mower-card.js` to `config/www` and add
+To install by hand, copy `zapny-yardforce-mower-card.js` to `config/www` and add
 `/local/zapny-yardforce-mower-card.js` as a JavaScript module in
 **Settings > Dashboards > Resources**.
 
@@ -205,7 +208,7 @@ npm install --ignore-scripts --legacy-peer-deps
 npm test
 ```
 
-`npm test` checks the code and builds `zapny-yardforce-mower-card.js`. HACS serves that
+`npm test` checks the code and builds `zapny-yardforce-mower-card.js`. The Marketplace installs that
 file from the repository, so commit it with every change.
 
 ## Credits

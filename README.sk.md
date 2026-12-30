@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://hacs.xyz"><img src="https://img.shields.io/badge/HACS-Custom-orange.svg" alt="HACS Custom"></a>
+  <a href="https://www.home-assistant.io/integrations/marketplace/"><img src="https://img.shields.io/badge/Marketplace-Custom-orange.svg" alt="Marketplace: custom repository"></a>
   <img src="https://img.shields.io/github/v/release/zapny-ha/zapny-yardforce-mower-card" alt="Release">
 </p>
 
@@ -45,18 +45,21 @@ Entity si karta nájde sama, aj keď ich premenuješ. Čo tvoja kosačka nemá, 
 Nastavenia potrebujú integráciu 0.4.0 alebo novšiu, šírka okraja 0.5.0. Samotný rozvrh
 upravíš v paneli alebo v karte rozvrhu z integrácie.
 
-## Inštalácia cez HACS
+## Inštalácia cez Marketplace
 
-1. HACS → ⋮ → **Vlastné repozitáre** → vlož
-   `https://github.com/zapny-ha/zapny-yardforce-mower-card` → typ **Dashboard**.
+1. Otvor **Nastavenia → Marketplace**, vyber **Pridať z odkazu** a vlož
+   `https://github.com/zapny-ha/zapny-yardforce-mower-card`.
 2. Nainštaluj **Zapny Yardforce Mower Card** a obnov stránku.
 3. V úprave dashboardu zvoľ **Pridať kartu** a vyhľadaj **Zapny Yardforce Mower Card**.
 
+V Home Assistante 2026.10 a staršom pridaj ten istý odkaz v HACS cez **Vlastné repozitáre**, typ
+**Dashboard**.
+
 **Aktualizácia z verzie 0.4.0 alebo staršej:** karta má od verzie 0.5.0 nový názov aj súbor.
 
-1. Aktualizuj kartu v HACS a obnov stránku.
-2. V **Nastavenia → Dashboardy → Zdroje** nechaj
-   `/hacsfiles/zapny-yardforce-mower-card/zapny-yardforce-mower-card.js` a zmaž položky, ktoré
+1. Aktualizuj kartu v Marketplace a obnov stránku.
+2. V **Nastavenia → Dashboardy → Zdroje** nechaj položku, ktorá končí na
+   `zapny-yardforce-mower-card.js`, a zmaž položky, ktoré
    končia na `lawn-mower-card-yardforce-x50i.js`.
 3. V dashboarde zmeň `type: custom:lawn-mower-card-yardforce-x50i` na
    `type: custom:zapny-yardforce-mower-card`. Ostatné možnosti ostávajú.
